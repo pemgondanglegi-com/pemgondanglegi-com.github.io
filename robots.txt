@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pemgondanglegi.sch.id/sitemap.xml
+Sitemap: https://pemgondanglegi.ponpes.id/sitemap.xml

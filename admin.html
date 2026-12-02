@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.100.1"></script>
+<script src="konfigurasi.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
   :root{
     --navy:#0a1f44; --blue:#1a4faf; --gold:#c8922a; --gold-light:#e9b84a;
@@ -142,12 +144,13 @@
     <form id="login-form" onsubmit="return false;">
       <div class="field">
         <label>Email</label>
-        <input type="email" id="login-email" placeholder="admin@pemgondanglegi.sch.id" required>
+        <input type="email" id="login-email" placeholder="admin@pemgondanglegi.ponpes.id" required>
       </div>
       <div class="field">
         <label>Password</label>
         <input type="password" id="login-password" placeholder="••••••••" required>
       </div>
+      <div id="login-turnstile" style="margin:12px 0;"></div>
       <button class="btn btn-primary" onclick="doLogin()" type="submit">
         <i class="fas fa-right-to-bracket"></i> Masuk
       </button>
@@ -288,30 +291,34 @@ async function pastikanAdmin() {
   return true;
 }
 
+let _tsLoginId = null;
+function pasangTurnstileLogin(percobaan) {
+  const kunci = window.TURNSTILE_SITE_KEY, el = document.getElementById('login-turnstile');
+  if (!kunci || !el || _tsLoginId !== null) return;
+  percobaan = percobaan || 0;
+  if (!window.turnstile) { if (percobaan < 75) setTimeout(() => pasangTurnstileLogin(percobaan + 1), 200); return; }
+  _tsLoginId = window.turnstile.render(el, { sitekey: kunci, language: 'id', theme: 'light' });
+}
+function tokenTurnstileLogin() { try { return _tsLoginId !== null ? (window.turnstile.getResponse(_tsLoginId) || '') : ''; } catch (e) { return ''; } }
+function resetTurnstileLogin() { try { if (_tsLoginId !== null) window.turnstile.reset(_tsLoginId); } catch (e) {} }
+pasangTurnstileLogin();
+
 async function doLogin() {
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
   const errBox = document.getElementById('login-error');
   const errText = document.getElementById('login-error-text');
+  const galat = t => { errText.textContent = t; errBox.style.display = 'block'; };
 
-  if (!isConfigured()) {
-    errText.textContent = 'Database belum dikonfigurasi. Hubungi pengelola website.';
-    errBox.style.display = 'block';
-    return;
-  }
+  if (!isConfigured()) return galat('Database belum dikonfigurasi. Hubungi pengelola website.');
   if (!email || !password) return;
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if (error) {
-    errText.textContent = 'Email atau password salah.';
-    errBox.style.display = 'block';
-    return;
-  }
-  if (!(await pastikanAdmin())) {
-    errText.textContent = 'Akun ini tidak punya akses admin.';
-    errBox.style.display = 'block';
-    return;
-  }
+  const captchaToken = tokenTurnstileLogin();
+  if (window.TURNSTILE_SITE_KEY && !captchaToken) return galat('Selesaikan verifikasi keamanan terlebih dahulu.');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken || undefined } });
+  if (error) { resetTurnstileLogin(); return galat('Email atau password salah, atau verifikasi keamanan gagal.'); }
+  if (!(await pastikanAdmin())) { resetTurnstileLogin(); return galat('Akun ini tidak punya akses admin.'); }
   errBox.style.display = 'none';
   document.getElementById('admin-email-display').textContent = data.user.email;
   document.getElementById('login-screen').style.display = 'none';
@@ -516,11 +523,13 @@ const DETAIL_GROUPS = [
 let sarans = [];
 
 function gantiTab(t) {
-  ['pendaftar', 'saran', 'konten'].forEach(x => {
-    document.getElementById('panel-' + x).style.display = x === t ? '' : 'none';
-    document.getElementById('tab-' + x).className = 'btn btn-sm ' + (x === t ? 'btn-primary' : 'btn-outline');
+  ['pendaftar', 'saran', 'konten', 'pengaturan'].forEach(x => {
+    const p = document.getElementById('panel-' + x), b = document.getElementById('tab-' + x);
+    if (p) p.style.display = x === t ? '' : 'none';
+    if (b) b.className = 'btn btn-sm ' + (x === t ? 'btn-primary' : 'btn-outline');
   });
   if (t === 'konten') ktPilihJenis(ktJenis);
+  if (t === 'pengaturan') psMuat();
 }
 
 async function muatSaran() {
@@ -885,6 +894,112 @@ async function lihatBukti(path) {
   if (error || !data) { wrap.innerHTML = '<p style="color:#dc2626;font-size:13px;">Gagal membuka bukti: ' + esc(error ? error.message : 'tidak ditemukan') + '</p>'; return; }
   wrap.innerHTML = `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img class="bukti-img" src="${esc(data.signedUrl)}" alt="Bukti pembayaran"></a>
     <p style="font-size:12px;color:#64748b;margin-top:6px;">Tautan hanya berlaku 5 menit. Klik gambar untuk membuka ukuran penuh.</p>`;
+}
+
+/* =========================================================
+   TAMBAHAN: Excellent Program, Entrepreneur, Halaman Situs, Pengaturan Situs
+   ========================================================= */
+KT_CFG.excellent = { label: 'Excellent Program', judul: 'Nama Program', foto: 'opsional', tglLabel: null, urut: 'urutan',
+  catatan: 'Foto di atas menjadi foto sampul. Foto kegiatan ditambahkan di tab Galeri: isi kolom Album dengan nama program yang SAMA PERSIS dengan judul di sini.',
+  fields: [
+    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 📖)', t: 'text', max: 8 },
+    { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
+    { k: 'isi', l: 'Deskripsi program', t: 'textarea', max: 5000, rows: 6, wajib: true } ] };
+KT_CFG.entrepreneur = { label: 'Entrepreneur', judul: 'Nama Kegiatan / Unit Usaha', foto: 'opsional', tglLabel: null, urut: 'urutan',
+  catatan: 'Foto di atas menjadi foto sampul. Foto kegiatan ditambahkan di tab Galeri: isi kolom Album dengan nama kegiatan yang SAMA PERSIS dengan judul di sini.',
+  fields: [
+    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 🛍️)', t: 'text', max: 8 },
+    { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
+    { k: 'isi', l: 'Deskripsi kegiatan', t: 'textarea', max: 5000, rows: 6, wajib: true } ] };
+KT_CFG.halaman = { label: 'Halaman Situs', judul: 'Judul halaman', foto: 'opsional', tglLabel: null, urut: 'desc',
+  catatan: 'Pilih halaman yang mau diganti isinya: sejarah, visimisi (Visi & Misi), sarpras (Sarana Prasarana), perpustakaan, kesiswaan, atau ketentuan (Ketentuan Penggunaan). Jika tidak ada halaman berstatus terbit untuk pilihan itu, situs memakai teks bawaan. Pisahkan paragraf dengan satu baris kosong; awali baris dengan "- " untuk daftar poin, dan "## " untuk subjudul.',
+  fields: [
+    { k: 'kategori', l: 'Halaman', t: 'select', opsi: ['sejarah', 'visimisi', 'sarpras', 'perpustakaan', 'kesiswaan', 'ketentuan'], wajib: true },
+    { k: 'isi', l: 'Isi halaman', t: 'textarea', max: 20000, rows: 16, wajib: true } ] };
+
+(function () {
+  const sam = document.querySelector('.kt-chip[data-j="sambutan"]');
+  if (sam) sam.insertAdjacentHTML('afterend',
+    '<button class="kt-chip" data-j="excellent" onclick="ktPilihJenis(\'excellent\')">Excellent Program</button>' +
+    '<button class="kt-chip" data-j="entrepreneur" onclick="ktPilihJenis(\'entrepreneur\')">Entrepreneur</button>' +
+    '<button class="kt-chip" data-j="halaman" onclick="ktPilihJenis(\'halaman\')">Halaman Situs</button>');
+  const tk = document.getElementById('tab-konten');
+  if (tk) tk.insertAdjacentHTML('afterend', '<button class="btn btn-sm btn-outline" id="tab-pengaturan" onclick="gantiTab(\'pengaturan\')"><i class="fas fa-gear"></i> Pengaturan Situs</button>');
+  const pk = document.getElementById('panel-konten');
+  if (pk) pk.insertAdjacentHTML('afterend', '<div id="panel-pengaturan" style="display:none;"></div>');
+})();
+
+const PS_GRUP = [
+  { j: 'Kontak', f: [
+    ['kontak_alamat', 'Alamat lengkap'], ['kontak_telepon', 'Telepon'],
+    ['whatsapp', 'Nomor WhatsApp tombol melayang (awali 62, hanya angka, contoh: 6281330449182)'],
+    ['kontak_email', 'Email'], ['kontak_fax', 'Fax (isi tanda - untuk menyembunyikan)'], ['kontak_jam', 'Jam layanan di footer'] ] },
+  { j: 'Sosial Media (alamat lengkap diawali https://)', f: [
+    ['sosmed_facebook', 'Facebook'], ['sosmed_instagram', 'Instagram'], ['sosmed_youtube', 'YouTube'], ['sosmed_tiktok', 'TikTok'] ] },
+  { j: 'Statistik Beranda (jumlah tenaga pendidik dihitung otomatis)', f: [
+    ['stat_tahun', 'Tahun berdiri'], ['stat_santri', 'Santri aktif (contoh: 300+)'], ['stat_prestasi', 'Prestasi diraih'] ] },
+  { j: 'PSB', f: [['tahun_ajaran', 'Tahun ajaran PSB (contoh: 2027/2028)']] },
+  { j: 'Slide Beranda 1', f: [['slide1_tag', 'Label kecil'], ['slide1_judul', 'Judul'], ['slide1_teks', 'Teks pendek']] },
+  { j: 'Slide Beranda 2', f: [['slide2_tag', 'Label kecil'], ['slide2_judul', 'Judul'], ['slide2_teks', 'Teks pendek']] },
+  { j: 'Slide Beranda 3', f: [['slide3_tag', 'Label kecil'], ['slide3_judul', 'Judul'], ['slide3_teks', 'Teks pendek']] }
+];
+let psData = {};
+
+async function psMuat() {
+  const box = document.getElementById('panel-pengaturan');
+  box.innerHTML = '<p style="color:#64748b;">Memuat...</p>';
+  const { data, error } = await supabaseClient.from('konten').select('*').eq('jenis', 'pengaturan').limit(500);
+  if (error) { box.innerHTML = '<p style="color:#dc2626;font-weight:600;">Pengaturan belum dapat dimuat: ' + esc(error.message) + '</p>'; return; }
+  psData = {}; (data || []).forEach(r => { psData[r.judul] = r; });
+  psRender();
+}
+
+function psRender() {
+  const box = document.getElementById('panel-pengaturan');
+  box.innerHTML =
+    '<p style="font-size:13.5px;color:#475569;background:#f1f5f9;border-radius:8px;padding:10px 12px;margin:0 0 14px;">Isi kolom untuk mengganti teks di situs. Kolom yang dikosongkan akan memakai teks bawaan situs. Perubahan tampil setelah halaman situs dimuat ulang.</p>' +
+    PS_GRUP.map(g =>
+      '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:14px;">' +
+      '<div style="font-weight:700;color:#0a1f44;margin-bottom:10px;">' + esc(g.j) + '</div>' +
+      g.f.map(([k, l]) => {
+        const v = psData[k] ? psData[k].isi : '';
+        const panjang = /_teks$|alamat/.test(k);
+        return '<div class="kt-f"><label for="ps-' + k + '">' + esc(l) + '</label>' +
+          (panjang ? '<textarea id="ps-' + k + '" rows="2" maxlength="400">' + esc(v) + '</textarea>'
+                   : '<input id="ps-' + k + '" type="text" maxlength="300" value="' + esc(v) + '">') + '</div>';
+      }).join('') + '</div>'
+    ).join('') +
+    '<p id="ps-galat" style="display:none;color:#b91c1c;font-size:13.5px;font-weight:600;margin:6px 0;"></p>' +
+    '<button class="btn btn-primary" id="ps-simpan" onclick="psSimpan()"><i class="fas fa-floppy-disk"></i> Simpan Pengaturan</button>';
+}
+
+async function psSimpan() {
+  const galat = t => { const e = document.getElementById('ps-galat'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; };
+  const nilai = {};
+  for (const g of PS_GRUP) for (const [k, l] of g.f) {
+    const v = document.getElementById('ps-' + k).value.trim();
+    if (v && /^sosmed_/.test(k) && !/^https?:\/\//i.test(v)) return galat(l + ' harus diawali http:// atau https://.');
+    if (v && k === 'whatsapp' && !/^\d{8,15}$/.test(v)) return galat('Nomor WhatsApp hanya angka, diawali 62, tanpa spasi atau +.');
+    if (v && k === 'kontak_email' && !/^[^\s@<>"]+@[^\s@<>"]+$/.test(v)) return galat('Format email belum benar.');
+    nilai[k] = v;
+  }
+  galat('');
+  const btn = document.getElementById('ps-simpan'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+  const sekarang = new Date().toISOString(), tgl = ktHariIni();
+  const tambah = [], hapusId = [], ubah = [];
+  Object.keys(nilai).forEach(k => {
+    const v = nilai[k], lama = psData[k];
+    if (!v && lama) hapusId.push(lama.id);
+    else if (v && !lama) tambah.push({ jenis: 'pengaturan', judul: k, isi: v, tanggal: tgl, terbit: true, updated_at: sekarang });
+    else if (v && lama && lama.isi !== v) ubah.push({ id: lama.id, isi: v });
+  });
+  try {
+    if (tambah.length) { const r = await supabaseClient.from('konten').insert(tambah); if (r.error) throw r.error; }
+    for (const u of ubah) { const r = await supabaseClient.from('konten').update({ isi: u.isi, terbit: true, updated_at: sekarang }).eq('id', u.id); if (r.error) throw r.error; }
+    if (hapusId.length) { const r = await supabaseClient.from('konten').delete().in('id', hapusId); if (r.error) throw r.error; }
+  } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan Pengaturan'; return galat('Gagal menyimpan: ' + (e.message || e)); }
+  await psMuat();
+  alert('Pengaturan tersimpan. Muat ulang halaman situs untuk melihat perubahan.');
 }
 </script>
 </body>

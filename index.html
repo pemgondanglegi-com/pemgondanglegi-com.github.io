@@ -9,7 +9,7 @@
 <meta name="keywords" content="PEM Gondanglegi, Pesantren Entrepreneur Muhammadiyah, pesantren Malang, PSB pesantren, santri entrepreneur, sekolah Muhammadiyah Malang">
 <meta name="author" content="PEM Gondanglegi Malang">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://pemgondanglegi.sch.id/">
+<link rel="canonical" href="https://pemgondanglegi.ponpes.id/">
 
 <!-- Open Graph / Facebook & WhatsApp preview -->
 <meta property="og:type" content="website">
@@ -17,8 +17,8 @@
 <meta property="og:site_name" content="PEM Gondanglegi Malang">
 <meta property="og:title" content="PEM Gondanglegi Malang - Santri · Entrepreneur · Mendunia">
 <meta property="og:description" content="Pesantren Entrepreneur unggulan di Kabupaten Malang. Mencetak Entrepreneur Muda yang siap dan kuat iman.">
-<meta property="og:image" content="https://pemgondanglegi.sch.id/img/og-image.jpg">
-<meta property="og:url" content="https://pemgondanglegi.sch.id/">
+<meta property="og:image" content="https://pemgondanglegi.ponpes.id/img/og-image.jpg">
+<meta property="og:url" content="https://pemgondanglegi.ponpes.id/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo dan nama PEM Gondanglegi Malang">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PEM Gondanglegi Malang - Santri · Entrepreneur · Mendunia">
 <meta name="twitter:description" content="Pesantren Entrepreneur unggulan di Kabupaten Malang. Mencetak Entrepreneur Muda yang siap dan kuat iman.">
-<meta name="twitter:image" content="https://pemgondanglegi.sch.id/img/og-image.jpg">
+<meta name="twitter:image" content="https://pemgondanglegi.ponpes.id/img/og-image.jpg">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="img/favicon.png">
@@ -993,9 +993,9 @@
   "@type": "EducationalOrganization",
   "name": "PEM Gondanglegi Malang",
   "alternateName": "Pesantren Entrepreneur Muhammadiyah Gondanglegi Malang",
-  "url": "https://pemgondanglegi.sch.id/",
-  "logo": "https://pemgondanglegi.sch.id/img/logo-512.png",
-  "image": "https://pemgondanglegi.sch.id/img/og-image.jpg",
+  "url": "https://pemgondanglegi.ponpes.id/",
+  "logo": "https://pemgondanglegi.ponpes.id/img/logo-512.png",
+  "image": "https://pemgondanglegi.ponpes.id/img/og-image.jpg",
   "telephone": "+62-813-3044-9182",
   "email": "pemgondanglegi@gmail.com",
   "address": {
@@ -1448,7 +1448,7 @@
         <li><a href="javascript:void(0)" onclick="openProfilTab('sambutan')">Sambutan Mudir Pesantren</a></li>
         <li><a href="javascript:void(0)" onclick="openProfilTab('sejarah')">Sejarah Pesantren</a></li>
         <li><a href="javascript:void(0)" onclick="openProfilTab('visimisi')">Visi &amp; Misi</a></li>
-        <li><a href="#">Sarana Prasarana</a></li>
+        <li><a href="javascript:void(0)" onclick="openProfilTab('sarpras')">Sarana Prasarana</a></li>
         <li><a href="javascript:void(0)" onclick="openPage('kesiswaan')">Kesiswaan</a></li>
       </ul>
     </div>
@@ -1456,10 +1456,10 @@
       <h4>Layanan</h4>
       <ul class="footer-links">
         <li><a href="javascript:void(0)" onclick="openPage('ekskul-list')">Ekstrakurikuler</a></li>
-        <li><a href="#">Excellent Program</a></li>
+        <li><a href="javascript:void(0)" onclick="openPage('excellent')">Excellent Program</a></li>
         <li><a href="javascript:void(0)" onclick="openPage('psb')">PSB Online</a></li>
-        <li><a href="#">Entrepreneur</a></li>
-        <li><a href="#">Fasilitas Pesantren</a></li>
+        <li><a href="javascript:void(0)" onclick="openPage('entrepreneur')">Entrepreneur</a></li>
+        <li><a href="javascript:void(0)" onclick="openProfilTab('sarpras')">Fasilitas Pesantren</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -1475,9 +1475,8 @@
   <div class="footer-bottom">
     <span>&copy; 2026 PEM Gondanglegi Malang. All Rights Reserved.</span>
     <div>
-      <a href="#">Ketentuan Penggunaan</a>
+      <a href="javascript:void(0)" onclick="openPage('ketentuan')">Ketentuan Penggunaan</a>
       <a href="javascript:void(0)" onclick="bukaPrivasi()">Kebijakan Privasi</a>
-      <a href="#">Sitemap</a>
     </div>
   </div>
 </footer>
@@ -2899,7 +2898,7 @@ function tampilkanBuktiPSB(d, noPendaftaran) {
     '<div id="psb-print-area" style="max-width:640px;margin:0 auto;padding:24px;border:1px solid var(--gray-200);border-radius:14px;background:white;">' +
       '<div style="text-align:center;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:16px;">' +
         '<h3 style="font-family:\'Playfair Display\',serif;color:var(--navy);font-size:19px;margin-bottom:4px;">Bukti Pendaftaran Calon Santri Baru</h3>' +
-        '<p style="font-size:12.5px;color:var(--gray-500);margin:0;">PEM Gondanglegi Malang &middot; Tahun Ajaran 2027/2028</p>' +
+        '<p style="font-size:12.5px;color:var(--gray-500);margin:0;">PEM Gondanglegi Malang &middot; Tahun Ajaran ' + (window.TA_PSB || '2027/2028') + '</p>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--gray-500);margin-bottom:14px;">' +
         '<span>No. Pendaftaran: <strong style="color:var(--navy);">' + psbEsc(noPendaftaran) + '</strong></span>' +
@@ -3644,9 +3643,9 @@ async function muatKonten() {
 
 /* =========================================================
    ALAMAT PER HALAMAN: setiap halaman dan detail punya tautan sendiri (#/...)
-   Contoh: https://pemgondanglegi.sch.id/#/berita/12   dan   #/psb
+   Contoh: https://pemgondanglegi.ponpes.id/#/berita/12   dan   #/psb
    ========================================================= */
-const SITUS_URL = 'https://pemgondanglegi.sch.id/';
+const SITUS_URL = 'https://pemgondanglegi.ponpes.id/';
 const JUDUL_BERANDA = document.title;
 const RUTE_HALAMAN = {
   'profil': 'Profil Pesantren', 'psb': 'PSB 2027/2028', 'tes': 'Tes Masuk Online', 'status': 'Cek Status Pendaftaran',
@@ -4138,5 +4137,303 @@ inisialisasiTurnstile();
   } catch (e) { document.documentElement.classList.remove('rv-aktif'); }
 })();
 </script>
+<!-- ===== TAMBAHAN: perbaikan tombol Beranda, Excellent Program, Entrepreneur, Ketentuan Penggunaan, Pengaturan Situs ===== -->
+<style>
+  /* Perbaikan: lapisan dekoratif tidak boleh menahan klik tombol Beranda di breadcrumb */
+  .detail-hero::before { pointer-events: none; }
+  .detail-hero .container { position: relative; z-index: 1; }
+
+  .xp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .xp-card { background: #fff; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,.07); overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .xp-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+  .xp-gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
+  .xp-gal a { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.12); background: #fff; text-decoration: none; }
+  .xp-gal img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .xp-gal div { padding: 12px 14px; font-size: 13.5px; font-weight: 600; color: var(--navy); border-top: 3px solid var(--gold); }
+  @media (max-width: 900px) { .xp-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .xp-grid, .xp-gal { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+(function () {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var ft = function (u) { try { return typeof kFoto === 'function' ? (kFoto(u) || '') : (u || ''); } catch (e) { return ''; } };
+  var X = { pengaturan: {}, halaman: {}, excellent: [], entrepreneur: [] };
+
+  var KONF = {
+    excellent:    { id: 'page-excellent',    judul: 'Excellent Program', hero: 'Program Unggulan PEM Gondanglegi',      kosong: 'program unggulan' },
+    entrepreneur: { id: 'page-entrepreneur', judul: 'Entrepreneur',      hero: 'Kegiatan Entrepreneur PEM Gondanglegi', kosong: 'kegiatan entrepreneur' }
+  };
+  RUTE_HALAMAN['excellent'] = 'Excellent Program';
+  RUTE_HALAMAN['entrepreneur'] = 'Entrepreneur';
+  RUTE_HALAMAN['ketentuan'] = 'Ketentuan Penggunaan';
+
+  /* ---------- teks sederhana -> HTML (paragraf, "- " daftar, "## " subjudul) ---------- */
+  function teksKeHtml(t) {
+    var out = '';
+    String(t || '').replace(/\r/g, '').split(/\n{2,}/).forEach(function (b) {
+      var baris = b.split('\n').filter(function (l) { return l.trim(); });
+      if (!baris.length) return;
+      if (baris.every(function (l) { return /^\s*[-•]\s+/.test(l); })) {
+        out += '<ul style="padding-left:20px;">' + baris.map(function (l) {
+          return '<li style="font-size:14.5px;line-height:2.2;color:var(--gray-700);">' + esc(l.replace(/^\s*[-•]\s+/, '')) + '</li>';
+        }).join('') + '</ul>';
+      } else if (baris.length === 1 && /^##\s+/.test(baris[0])) {
+        out += '<h3 style="font-family:\'Playfair Display\',serif;color:var(--navy);font-size:18px;margin:24px 0 8px;">' + esc(baris[0].replace(/^##\s+/, '')) + '</h3>';
+      } else {
+        out += '<p>' + baris.map(esc).join('<br>') + '</p>';
+      }
+    });
+    return out;
+  }
+
+  function hero(judul, tag, judulBesar) {
+    return '<div class="sp-hero"><div class="container"><div class="detail-breadcrumb">' +
+      '<a onclick="closePage()"><i class="fas fa-home"></i> Beranda</a><i class="fas fa-chevron-right"></i><span>' + esc(judul) + '</span></div>' +
+      '<span class="detail-tag">' + esc(tag) + '</span><h1 class="detail-title">' + esc(judulBesar) + '</h1></div></div>';
+  }
+  function tombolKembali() {
+    return '<div style="text-align:center;margin-top:16px;"><button onclick="closePage()" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</button></div>';
+  }
+
+  /* ---------- Excellent Program dan Entrepreneur ---------- */
+  function bangunHalaman(k) {
+    var c = KONF[k];
+    if (document.getElementById(c.id)) return;
+    var d = document.createElement('div');
+    d.id = c.id; d.className = 'special-page';
+    d.innerHTML = hero(c.judul, 'Layanan', c.hero) + '<div class="sp-body" style="max-width:1000px;"><div id="' + c.id + '-isi"></div></div>';
+    document.body.appendChild(d);
+  }
+
+  function renderProgram(k) {
+    var c = KONF[k], el = document.getElementById(c.id + '-isi');
+    if (!el) return;
+    var data = X[k];
+    if (!data.length) { el.innerHTML = '<div class="sp-card" style="text-align:center;color:var(--gray-500);">Belum ada ' + c.kosong + ' yang dipublikasikan.</div>'; return; }
+    el.innerHTML = '<div class="xp-grid">' + data.map(function (p, i) {
+      var ringkas = p.deskripsi.length > 110 ? p.deskripsi.slice(0, 110) + '…' : p.deskripsi;
+      return '<div class="xp-card" role="button" tabindex="0" onclick="xpBuka(\'' + k + '\',' + i + ')" onkeydown="if(event.key===\'Enter\')xpBuka(\'' + k + '\',' + i + ')">' +
+        (p.cover ? '<img loading="lazy" decoding="async" alt="" src="' + esc(p.cover) + '" style="width:100%;height:180px;object-fit:cover;display:block;">'
+                 : '<div style="height:180px;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">' + esc(p.icon) + '</div>') +
+        '<div style="padding:18px;"><div style="font-size:26px;margin-bottom:6px;">' + esc(p.icon) + '</div>' +
+        '<div style="font-weight:700;font-size:15px;color:var(--navy);margin-bottom:6px;">' + esc(p.nama) + '</div>' +
+        (ringkas ? '<div style="font-size:13px;color:var(--gray-500);line-height:1.6;">' + esc(ringkas) + '</div>' : '') +
+        (p.foto.length ? '<div style="font-size:12.5px;color:var(--gray-500);margin-top:8px;"><i class="fas fa-images"></i> ' + p.foto.length + ' foto kegiatan</div>' : '') +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  window.xpBuka = function (k, i) {
+    var c = KONF[k], p = X[k][i], el = document.getElementById(c.id + '-isi');
+    if (!p || !el) return;
+    el.innerHTML =
+      '<div class="sp-card">' +
+        '<div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:2px solid var(--gray-100);">' +
+          '<div style="font-size:44px;width:72px;height:72px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + esc(p.icon) + '</div>' +
+          '<div><h2 style="font-family:\'Playfair Display\',serif;font-size:24px;color:var(--navy);margin:0 0 4px;display:block;">' + esc(p.nama) + '</h2>' +
+          (p.foto.length ? '<div style="font-size:13px;color:var(--gray-500);"><i class="fas fa-images"></i> ' + p.foto.length + ' foto kegiatan</div>' : '') + '</div>' +
+        '</div>' +
+        (p.cover ? '<img alt="" src="' + esc(p.cover) + '" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-bottom:18px;display:block;">' : '') +
+        teksKeHtml(p.deskripsi) +
+        (p.foto.length ? '<div class="xp-gal">' + p.foto.map(function (f, n) {
+          return '<a href="' + esc(f) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(f) + '" alt="">' + (p.ket[n] ? '<div>' + esc(p.ket[n]) + '</div>' : '') + '</a>';
+        }).join('') + '</div>' : '') +
+      '</div>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">' +
+        '<button class="btn btn-outline" onclick="renderProgramPublik(\'' + k + '\')"><i class="fas fa-arrow-left"></i> Kembali ke daftar</button>' +
+        '<button class="btn btn-primary" onclick="closePage()">Kembali ke Beranda</button></div>';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  window.renderProgramPublik = function (k) { renderProgram(k); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  /* ---------- Ketentuan Penggunaan (teks bawaan, bisa diganti dari admin: Halaman Situs > ketentuan) ---------- */
+  var KETENTUAN_DEFAULT = [
+    'Terakhir diperbarui: Desember 2026. Dengan memakai situs PEM Gondanglegi Malang, Anda dianggap telah membaca dan menyetujui ketentuan berikut.',
+    '## 1. Penggunaan situs',
+    'Situs ini disediakan untuk memberi informasi tentang Pesantren Entrepreneur Muhammadiyah Gondanglegi Malang dan melayani pendaftaran santri baru. Gunakan situs dengan wajar, tidak untuk tujuan yang melanggar hukum, dan tidak mengganggu kinerja situs.',
+    '## 2. Hak cipta konten',
+    'Teks, foto, logo, dan materi lain di situs ini milik PEM Gondanglegi Malang atau dipakai dengan izin. Pengutipan untuk keperluan non-komersial boleh dilakukan dengan menyebut sumber. Penggandaan atau penggunaan komersial memerlukan izin tertulis dari pesantren.',
+    '## 3. Pendaftaran santri baru (PSB)',
+    '- Data yang diisi pada formulir harus benar, lengkap, dan dapat dipertanggungjawabkan.\n- Bukti pembayaran yang diunggah harus asli.\n- Pendaftaran dinyatakan sah setelah diverifikasi oleh panitia PSB.\n- Pesantren berhak membatalkan pendaftaran yang datanya terbukti tidak benar.\n- Biaya dan persyaratan mengikuti informasi resmi yang tampil di situs dan dapat berubah sewaktu-waktu.',
+    '## 4. Tes masuk online',
+    'Tes dikerjakan sendiri oleh calon santri tanpa bantuan pihak lain. Perilaku curang atau upaya mengganggu sistem tes dapat menyebabkan hasil tes dibatalkan.',
+    '## 5. Kotak saran',
+    'Gunakan bahasa yang sopan. Pesan yang berisi ujaran kebencian, SARA, penghinaan, iklan, atau spam dapat dihapus tanpa pemberitahuan.',
+    '## 6. Keamanan dan penyalahgunaan',
+    'Situs ini dilindungi verifikasi keamanan untuk mencegah bot dan pengiriman berulang. Dilarang mencoba mengakses data atau halaman admin tanpa izin, memindai kerentanan, atau membebani server dengan permintaan berlebihan.',
+    '## 7. Data pribadi',
+    'Pengelolaan data pendaftar dan pengunjung mengikuti Kebijakan Privasi yang dapat dibuka dari bagian bawah situs.',
+    '## 8. Tautan ke pihak lain',
+    'Situs ini dapat memuat tautan ke situs lain, seperti media sosial atau peta. Pesantren tidak bertanggung jawab atas isi dan kebijakan situs tersebut.',
+    '## 9. Batas tanggung jawab',
+    'Pesantren berupaya menjaga informasi di situs tetap akurat dan terbaru, tetapi tidak menjamin tidak ada kesalahan atau gangguan layanan. Untuk informasi yang pasti, hubungi panitia melalui kontak resmi pada situs.',
+    '## 10. Perubahan ketentuan',
+    'Ketentuan ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tampil di halaman ini.',
+    '## 11. Kontak',
+    'Pertanyaan tentang ketentuan ini dapat disampaikan melalui kontak resmi yang tercantum di bagian Kontak & Lokasi.'
+  ].join('\n\n');
+
+  function bangunKetentuan() {
+    var d = document.getElementById('page-ketentuan');
+    if (!d) { d = document.createElement('div'); d.id = 'page-ketentuan'; d.className = 'special-page'; document.body.appendChild(d); }
+    var h = X.halaman.ketentuan;
+    var judul = h && h.judul ? h.judul : 'Ketentuan Penggunaan';
+    var isi = h && h.isi ? h.isi : KETENTUAN_DEFAULT;
+    d.innerHTML = hero('Ketentuan Penggunaan', 'Informasi', judul) +
+      '<div class="sp-body"><div class="sp-card">' + teksKeHtml(isi) + '</div>' + tombolKembali() + '</div>';
+  }
+
+  /* ---------- openPage: tambah halaman baru ---------- */
+  var openPageAsli = openPage;
+  openPage = function (name) {
+    if (KONF[name]) { bangunHalaman(name); renderProgram(name); showPage(KONF[name].id); return; }
+    if (name === 'ketentuan') { bangunKetentuan(); showPage('page-ketentuan'); return; }
+    openPageAsli(name);
+  };
+
+  /* ---------- baca data tambahan dari tabel konten ---------- */
+  var petakanAsli = petakanKonten;
+  petakanKonten = function (rows) {
+    petakanAsli(rows);
+    try { petakanTambahan(rows || []); } catch (e) { console.error(e); }
+  };
+
+  function petakanTambahan(rows) {
+    var per = function (j) { return rows.filter(function (r) { return r.jenis === j; }); };
+    var galeri = per('galeri');
+    var urut = function (r) { return r.urutan == null ? 9999 : Number(r.urutan); };
+    ['excellent', 'entrepreneur'].forEach(function (k) {
+      X[k] = per(k).map(function (r) {
+        var nama = String(r.judul || '').trim();
+        var f = galeri.filter(function (g) { return String(g.kategori || '').trim().toLowerCase() === nama.toLowerCase(); });
+        return { nama: nama, icon: r.kategori || '⭐', deskripsi: String(r.isi || ''), cover: ft(r.foto_url), urutan: urut(r),
+                 foto: f.map(function (g) { return ft(g.foto_url); }).filter(Boolean), ket: f.map(function (g) { return g.judul || ''; }) };
+      }).sort(function (a, b) { return a.urutan - b.urutan; });
+    });
+    X.pengaturan = {};
+    per('pengaturan').forEach(function (r) { if (r.judul && r.isi != null && String(r.isi).trim() !== '') X.pengaturan[r.judul] = String(r.isi).trim(); });
+    X.halaman = {};
+    per('halaman').forEach(function (r) {
+      var key = String(r.kategori || '').trim().toLowerCase();
+      if (key && !X.halaman[key]) X.halaman[key] = r;   // data sudah terurut terbaru dulu
+    });
+  }
+
+  /* ---------- terapkan pengaturan ke tampilan ---------- */
+  function semua(sel, fn) { document.querySelectorAll(sel).forEach(fn); }
+  function kontakItem(label, val) {
+    semua('.kontak-item', function (it) {
+      var s = it.querySelector('strong');
+      if (s && s.textContent.trim() === label) { var sp = it.querySelector('.kontak-detail span'); if (sp) sp.textContent = val; }
+    });
+  }
+  function kontakSembunyi(label) {
+    semua('.kontak-item', function (it) { var s = it.querySelector('strong'); if (s && s.textContent.trim() === label) it.style.display = 'none'; });
+  }
+  function footerInfo(ikon, val) {
+    semua('.footer-info-list li', function (li) {
+      var i = li.querySelector('i.' + ikon);
+      if (i) li.innerHTML = i.outerHTML + ' ' + esc(val);
+    });
+  }
+  function gantiTeks(akar, dari, ke) {
+    var w = document.createTreeWalker(akar, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { var t = n.parentNode && n.parentNode.nodeName; return (t === 'SCRIPT' || t === 'STYLE' || n.nodeValue.indexOf(dari) === -1) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+    });
+    var daftar = [], n;
+    while ((n = w.nextNode())) daftar.push(n);
+    daftar.forEach(function (x) { x.nodeValue = x.nodeValue.split(dari).join(ke); });
+  }
+
+  function terapkanPengaturan() {
+    var p = X.pengaturan, ada = function (k) { return !!p[k]; };
+
+    if (ada('kontak_email') && /^[^\s@<>"]+@[^\s@<>"]+$/.test(p.kontak_email)) {
+      semua('.topbar a[href^="mailto:"]', function (a) { a.href = 'mailto:' + p.kontak_email; a.innerHTML = '<i class="fas fa-envelope"></i> ' + esc(p.kontak_email); });
+      kontakItem('Email', p.kontak_email); footerInfo('fa-envelope', p.kontak_email);
+    }
+    if (ada('kontak_telepon')) {
+      var digit = p.kontak_telepon.replace(/[^\d+]/g, '');
+      semua('.topbar a[href^="tel:"]', function (a) { a.href = 'tel:' + digit; a.innerHTML = '<i class="fas fa-phone"></i> ' + esc(p.kontak_telepon); });
+      kontakItem('Telepon', p.kontak_telepon); footerInfo('fa-phone', p.kontak_telepon);
+    }
+    if (ada('kontak_fax')) { if (p.kontak_fax === '-') kontakSembunyi('Fax'); else kontakItem('Fax', p.kontak_fax); }
+    if (ada('kontak_alamat')) { kontakItem('Alamat', p.kontak_alamat); footerInfo('fa-map-marker-alt', p.kontak_alamat); }
+    if (ada('kontak_jam')) footerInfo('fa-clock', p.kontak_jam);
+    if (ada('whatsapp') && /^\d{8,15}$/.test(p.whatsapp)) {
+      semua('a.wa-float', function (a) { a.href = String(a.getAttribute('href') || '').replace(/wa\.me\/\d+/, 'wa.me/' + p.whatsapp); });
+    }
+
+    [['sosmed_facebook', 'Facebook'], ['sosmed_instagram', 'Instagram'], ['sosmed_youtube', 'YouTube'], ['sosmed_tiktok', 'TikTok']].forEach(function (s) {
+      if (ada(s[0]) && /^https?:\/\//i.test(p[s[0]])) semua('a[title="' + s[1] + '"]', function (a) { a.href = p[s[0]]; });
+    });
+
+    var sn = document.querySelectorAll('.stats-bar .stat-num');   // 0 berdiri, 1 santri, 2 guru (otomatis), 3 prestasi
+    if (ada('stat_tahun') && sn[0]) sn[0].textContent = p.stat_tahun;
+    if (ada('stat_santri') && sn[1]) sn[1].textContent = p.stat_santri;
+    if (ada('stat_prestasi') && sn[3]) sn[3].textContent = p.stat_prestasi;
+
+    [1, 2, 3].forEach(function (n) {
+      var s = document.getElementById('slide-' + (n - 1)); if (!s) return;
+      var map = { tag: '.slide-tag', judul: '.slide-title', teks: '.slide-subtitle' };
+      Object.keys(map).forEach(function (f) {
+        var v = p['slide' + n + '_' + f], el = s.querySelector(map[f]);
+        if (v && el) el.textContent = v;
+      });
+    });
+
+    if (ada('tahun_ajaran') && p.tahun_ajaran !== '2027/2028') {
+      window.TA_PSB = p.tahun_ajaran;
+      gantiTeks(document.body, '2027/2028', p.tahun_ajaran);
+    }
+  }
+
+  /* ---------- halaman yang isinya bisa diganti dari admin ---------- */
+  var HAL = {
+    sejarah:      { sel: '#profil-sejarah',             ikon: 'fa-landmark' },
+    visimisi:     { sel: '#profil-visimisi',            ikon: 'fa-eye' },
+    sarpras:      { sel: '#profil-sarpras',             ikon: 'fa-building' },
+    perpustakaan: { sel: '#page-perpustakaan .sp-body', ikon: 'fa-book-open', badan: true },
+    kesiswaan:    { sel: '#page-kesiswaan .sp-body',    ikon: 'fa-user-graduate', badan: true }
+  };
+  function terapkanHalaman() {
+    Object.keys(HAL).forEach(function (k) {
+      var r = X.halaman[k], h = HAL[k], el = document.querySelector(h.sel);
+      if (!r || !el || !r.isi) return;
+      var kartu = document.createElement('div');
+      kartu.className = 'sp-card';
+      kartu.innerHTML = '<h2><i class="fas ' + h.ikon + '"></i> ' + esc(r.judul) + '</h2>' +
+        (ft(r.foto_url) ? '<img alt="" src="' + esc(ft(r.foto_url)) + '" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;margin-bottom:16px;display:block;">' : '') +
+        teksKeHtml(r.isi);
+      var tombol = null;
+      if (h.badan) {
+        Array.prototype.forEach.call(el.children, function (c) { if (c.querySelector && c.querySelector('button[onclick="closePage()"]')) tombol = c; });
+        if (tombol) el.removeChild(tombol);
+      }
+      el.innerHTML = '';
+      el.appendChild(kartu);
+      if (h.badan) { if (tombol) el.appendChild(tombol); else el.insertAdjacentHTML('beforeend', tombolKembali()); }
+    });
+  }
+
+  /* ---------- pasang setelah konten selesai dimuat ---------- */
+  var berandaAsli = renderKontenBeranda;
+  renderKontenBeranda = function () {
+    berandaAsli();
+    try {
+      terapkanPengaturan();
+      terapkanHalaman();
+      ['excellent', 'entrepreneur'].forEach(function (k) {
+        var pg = document.getElementById(KONF[k].id);
+        if (pg && pg.style.display === 'block') renderProgram(k);
+      });
+      var kt = document.getElementById('page-ketentuan');
+      if (kt && kt.style.display === 'block') bangunKetentuan();
+    } catch (e) { console.error(e); }
+  };
+})();
+</script>
+
 </body>
 </html>
