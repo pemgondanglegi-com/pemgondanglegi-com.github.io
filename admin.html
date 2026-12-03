@@ -523,13 +523,14 @@ const DETAIL_GROUPS = [
 let sarans = [];
 
 function gantiTab(t) {
-  ['pendaftar', 'saran', 'konten', 'pengaturan'].forEach(x => {
+  ['pendaftar', 'saran', 'konten', 'halaman', 'pengaturan'].forEach(x => {
     const p = document.getElementById('panel-' + x), b = document.getElementById('tab-' + x);
     if (p) p.style.display = x === t ? '' : 'none';
     if (b) b.className = 'btn btn-sm ' + (x === t ? 'btn-primary' : 'btn-outline');
   });
   if (t === 'konten') ktPilihJenis(ktJenis);
   if (t === 'pengaturan') psMuat();
+  if (t === 'halaman') hlMuat();
 }
 
 async function muatSaran() {
@@ -911,22 +912,31 @@ KT_CFG.entrepreneur = { label: 'Entrepreneur', judul: 'Nama Kegiatan / Unit Usah
     { k: 'kategori', l: 'Ikon (satu emoji, contoh: 🛍️)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Deskripsi kegiatan', t: 'textarea', max: 5000, rows: 6, wajib: true } ] };
-KT_CFG.halaman = { label: 'Halaman Situs', judul: 'Judul halaman', foto: 'opsional', tglLabel: null, urut: 'desc',
-  catatan: 'Pilih halaman yang mau diganti isinya: sejarah, visimisi (Visi & Misi), sarpras (Sarana Prasarana), perpustakaan, kesiswaan, atau ketentuan (Ketentuan Penggunaan). Jika tidak ada halaman berstatus terbit untuk pilihan itu, situs memakai teks bawaan. Pisahkan paragraf dengan satu baris kosong; awali baris dengan "- " untuk daftar poin, dan "## " untuk subjudul.',
+KT_CFG.sarpras = { label: 'Sarana Prasarana', judul: 'Nama Sarana', foto: 'tidak', tglLabel: null, urut: 'urutan',
+  catatan: 'Daftar kartu di halaman Profil > Sarana Prasarana. Pengantar halamannya diatur di tab Halaman Situs. Jika belum ada satu pun yang terbit, situs menampilkan 6 kartu bawaan.',
   fields: [
-    { k: 'kategori', l: 'Halaman', t: 'select', opsi: ['sejarah', 'visimisi', 'sarpras', 'perpustakaan', 'kesiswaan', 'ketentuan'], wajib: true },
-    { k: 'isi', l: 'Isi halaman', t: 'textarea', max: 20000, rows: 16, wajib: true } ] };
+    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 📚)', t: 'text', max: 8 },
+    { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
+    { k: 'isi', l: 'Keterangan singkat', t: 'textarea', max: 300, rows: 3 } ] };
+KT_CFG.kegiatan = { label: 'Kegiatan Pesantren', judul: 'Nama Kegiatan', foto: 'opsional', tglLabel: null, urut: 'urutan',
+  catatan: 'Daftar kartu di halaman Profil > Kegiatan Pesantren. Pengantar halamannya diatur di tab Halaman Situs. Jika belum ada satu pun yang terbit, situs menampilkan 6 kegiatan bawaan. Kegiatan tanpa foto tampil dengan ikonnya.',
+  fields: [
+    { k: 'kategori', l: 'Ikon (satu emoji, dipakai bila tanpa foto, contoh: 🕌)', t: 'text', max: 8 },
+    { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 } ] };
 
 (function () {
   const sam = document.querySelector('.kt-chip[data-j="sambutan"]');
   if (sam) sam.insertAdjacentHTML('afterend',
     '<button class="kt-chip" data-j="excellent" onclick="ktPilihJenis(\'excellent\')">Excellent Program</button>' +
     '<button class="kt-chip" data-j="entrepreneur" onclick="ktPilihJenis(\'entrepreneur\')">Entrepreneur</button>' +
-    '<button class="kt-chip" data-j="halaman" onclick="ktPilihJenis(\'halaman\')">Halaman Situs</button>');
+    '<button class="kt-chip" data-j="sarpras" onclick="ktPilihJenis(\'sarpras\')">Sarana</button>' +
+    '<button class="kt-chip" data-j="kegiatan" onclick="ktPilihJenis(\'kegiatan\')">Kegiatan Pesantren</button>');
   const tk = document.getElementById('tab-konten');
   if (tk) tk.insertAdjacentHTML('afterend', '<button class="btn btn-sm btn-outline" id="tab-pengaturan" onclick="gantiTab(\'pengaturan\')"><i class="fas fa-gear"></i> Pengaturan Situs</button>');
   const pk = document.getElementById('panel-konten');
   if (pk) pk.insertAdjacentHTML('afterend', '<div id="panel-pengaturan" style="display:none;"></div>');
+  if (tk) tk.insertAdjacentHTML('afterend', '<button class="btn btn-sm btn-outline" id="tab-halaman" onclick="gantiTab(\'halaman\')"><i class="fas fa-file-lines"></i> Halaman Situs</button>');
+  if (pk) pk.insertAdjacentHTML('afterend', '<div id="panel-halaman" style="display:none;"></div>');
 })();
 
 const PS_GRUP = [
@@ -1000,6 +1010,128 @@ async function psSimpan() {
   } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan Pengaturan'; return galat('Gagal menyimpan: ' + (e.message || e)); }
   await psMuat();
   alert('Pengaturan tersimpan. Muat ulang halaman situs untuk melihat perubahan.');
+}
+
+/* =========================================================
+   HALAMAN SITUS: tiap halaman dibagi menjadi beberapa kotak.
+   Satu kotak = satu baris tabel konten (jenis "halaman", kategori "halaman:kotak").
+   Kotak yang dikosongkan memakai teks bawaan situs.
+   ========================================================= */
+const HL_HAL = {
+  sejarah: { label: 'Sejarah Pesantren', kotak: [
+    { k: 'teks', l: 'Teks sejarah', judul: 'Sejarah Pesantren', tipe: 'teks', rows: 12, bantu: 'Pisahkan paragraf dengan satu baris kosong.' },
+    { k: 'info', l: 'Tabel info', tanpaJudul: true, tipe: 'tabel', rows: 5,
+      contoh: 'Tahun Berdiri Pesantren | 2005\nPendiri | Pimpinan Wilayah Muhammadiyah (PWM) Jawa Timur\nStatus Akreditasi | A (Unggul)',
+      bantu: 'Satu baris per item, format: Label | Nilai. Baris "Mudir Saat Ini" selalu tampil otomatis dan mengikuti menu Sambutan Mudir, jadi tidak perlu ditulis di sini.' } ] },
+  visimisi: { label: 'Visi & Misi', kotak: [
+    { k: 'visi', l: 'Visi', judul: 'Visi', tipe: 'teks', rows: 3, bantu: 'Tanda kutip ditambahkan otomatis.' },
+    { k: 'misi', l: 'Misi', judul: 'Misi', tipe: 'daftar', rows: 6, bantu: 'Satu baris per poin. Awalan "- " boleh dipakai, boleh tidak.' } ] },
+  sarpras: { label: 'Sarana Prasarana', daftar: { jenis: 'sarpras', teks: 'Kelola daftar sarana (ikon, nama, keterangan, nomor urut)' }, kotak: [
+    { k: 'intro', l: 'Deskripsi pengantar', judul: 'Sarana Prasarana', tipe: 'teks', rows: 3, bantu: 'Teks di atas daftar kartu sarana.' } ] },
+  kegiatan: { label: 'Kegiatan Pesantren', daftar: { jenis: 'kegiatan', teks: 'Kelola daftar kegiatan (nama, foto, ikon, nomor urut)' }, kotak: [
+    { k: 'intro', l: 'Deskripsi pengantar', judul: 'Kegiatan Pesantren', tipe: 'teks', rows: 3, bantu: 'Teks di atas daftar kartu kegiatan.' } ] },
+  perpustakaan: { label: 'Perpustakaan', kotak: [
+    { k: 'tentang', l: 'Tentang Perpustakaan', judul: 'Tentang Perpustakaan', tipe: 'teks', rows: 8, bantu: 'Pisahkan paragraf dengan satu baris kosong.' },
+    { k: 'jam', l: 'Jam Layanan', judul: 'Jam Layanan', tipe: 'tabel', rows: 4, contoh: 'Senin – Sabtu | 08.00 – 16.00 WIB\nMinggu & Libur | Tutup', bantu: 'Satu baris per item, format: Label | Nilai.' },
+    { k: 'fasilitas', l: 'Fasilitas', judul: 'Fasilitas', tipe: 'daftar', rows: 6, bantu: 'Satu baris per poin. Awalan "- " boleh dipakai, boleh tidak.' } ] },
+  kesiswaan: { label: 'Kesiswaan', kotak: [
+    { k: 'layanan', l: 'Layanan Kesiswaan', judul: 'Layanan Kesiswaan', tipe: 'teks', rows: 6, bantu: 'Pisahkan paragraf dengan satu baris kosong.' },
+    { k: 'beasiswa', l: 'Program Beasiswa', judul: 'Program Beasiswa', tipe: 'daftar', rows: 6, bantu: 'Satu baris per poin. Awalan "- " boleh dipakai, boleh tidak.' },
+    { k: 'kontak', l: 'Kontak Kesiswaan', judul: 'Kontak Kesiswaan', tipe: 'tabel', rows: 5, contoh: 'Waka Kesiswaan | Nama\nTelepon/WA | 0812-0000-0000\nEmail | alamat@email.com', bantu: 'Satu baris per item, format: Label | Nilai.' } ] },
+  ketentuan: { label: 'Ketentuan Penggunaan', kotak: [
+    { k: 'isi', l: 'Isi ketentuan', judul: 'Ketentuan Penggunaan', tipe: 'teks', rows: 18, kunciLama: 'ketentuan',
+      bantu: 'Pisahkan paragraf dengan satu baris kosong; awali baris dengan "- " untuk daftar poin dan "## " untuk subjudul.' } ] }
+};
+let hlData = {}, hlLama = [], hlHal = 'sejarah';
+
+function hlBaris(key) {
+  if (hlData[key]) return hlData[key];
+  const kt = HL_HAL[key.split(':')[0]].kotak.find(x => x.k === key.split(':')[1]);
+  return kt && kt.kunciLama ? hlData[kt.kunciLama] || null : null;
+}
+
+async function hlMuat() {
+  const box = document.getElementById('panel-halaman');
+  box.innerHTML = '<p style="color:#64748b;">Memuat...</p>';
+  const { data, error } = await supabaseClient.from('konten').select('*').eq('jenis', 'halaman').order('id', { ascending: false }).limit(500);
+  if (error) { box.innerHTML = '<p style="color:#dc2626;font-weight:600;">Halaman Situs belum dapat dimuat: ' + esc(error.message) + '</p>'; return; }
+  hlData = {}; hlLama = [];
+  (data || []).forEach(r => {
+    const k = String(r.kategori || '').trim().toLowerCase();
+    if (!hlData[k]) hlData[k] = r;   // data terurut terbaru dulu
+    if (k.indexOf(':') < 0 && k !== 'ketentuan') hlLama.push(r);
+  });
+  hlRender();
+}
+
+function hlPilih(h) { hlHal = h; hlRender(); }
+
+function hlRender() {
+  const box = document.getElementById('panel-halaman');
+  const h = HL_HAL[hlHal];
+  const opsi = Object.keys(HL_HAL).map(k => '<option value="' + k + '"' + (k === hlHal ? ' selected' : '') + '>' + esc(HL_HAL[k].label) + '</option>').join('');
+  const lama = hlLama.filter(r => String(r.kategori || '').trim().toLowerCase() === hlHal);
+  const gaya = 'background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:14px;';
+  box.innerHTML =
+    '<p style="font-size:13.5px;color:#475569;background:#f1f5f9;border-radius:8px;padding:10px 12px;margin:0 0 14px;">Tiap halaman terdiri dari beberapa kotak. Setiap kotak punya judul dan isi sendiri. Kotak yang dikosongkan tetap memakai teks bawaan situs, jadi mengisi satu kotak tidak menghapus yang lain. Perubahan tampil setelah halaman situs dimuat ulang.</p>' +
+    '<div class="kt-f" style="max-width:360px;"><label for="hl-pilih">Halaman</label><select id="hl-pilih" onchange="hlPilih(this.value)">' + opsi + '</select></div>' +
+    (lama.length ? '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;color:#92400e;">' +
+      '<strong>Ada isi lama untuk halaman ini</strong> (format satu kotak besar). Isi lama itu sudah tidak dipakai situs dan boleh dihapus.' +
+      lama.map(r => '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><span>' + esc(r.judul) + '</span><button class="btn btn-sm btn-outline" onclick="hlHapusLama(' + Number(r.id) + ')"><i class="fas fa-trash"></i> Hapus isi lama</button></div>').join('') + '</div>' : '') +
+    h.kotak.map(kt => {
+      const r = hlBaris(hlHal + ':' + kt.k);
+      const j = r && r.judul && r.judul !== (kt.judul || kt.l) ? r.judul : '';
+      const v = r && r.isi ? r.isi : '';
+      return '<div style="' + gaya + '"><div style="font-weight:700;color:#0a1f44;margin-bottom:10px;">' + esc(kt.l) + '</div>' +
+        (kt.tanpaJudul ? '' : '<div class="kt-f"><label for="hl-j-' + kt.k + '">Judul kotak</label><input id="hl-j-' + kt.k + '" type="text" maxlength="200" value="' + esc(j) + '" placeholder="' + esc(kt.judul || kt.l) + '"></div>') +
+        '<div class="kt-f"><label for="hl-i-' + kt.k + '">Isi</label><textarea id="hl-i-' + kt.k + '" rows="' + (kt.rows || 6) + '" maxlength="20000" placeholder="' + esc(kt.contoh ? kt.contoh : 'Kosongkan untuk memakai teks bawaan situs') + '">' + esc(v) + '</textarea>' +
+        (kt.bantu ? '<small style="color:#64748b;display:block;margin-top:4px;">' + esc(kt.bantu) + '</small>' : '') + '</div></div>';
+    }).join('') +
+    (h.daftar ? '<div style="' + gaya + '"><div style="font-weight:700;color:#0a1f44;margin-bottom:8px;">Daftar kartu</div>' +
+      '<p style="font-size:13.5px;color:#475569;margin:0 0 10px;">Daftar ini diatur terpisah karena tiap item bisa ditambah, diubah, dan dihapus sendiri. Jika belum ada yang terbit, situs memakai daftar bawaan.</p>' +
+      '<button class="btn btn-sm btn-outline" onclick="gantiTab(\'konten\');ktPilihJenis(\'' + h.daftar.jenis + '\')"><i class="fas fa-list"></i> ' + esc(h.daftar.teks) + '</button></div>' : '') +
+    '<p id="hl-galat" style="display:none;color:#b91c1c;font-size:13.5px;font-weight:600;margin:6px 0;"></p>' +
+    '<button class="btn btn-primary" id="hl-simpan" onclick="hlSimpan()"><i class="fas fa-floppy-disk"></i> Simpan ' + esc(h.label) + '</button>';
+}
+
+async function hlSimpan() {
+  const galat = t => { const e = document.getElementById('hl-galat'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; };
+  const h = HL_HAL[hlHal];
+  const sekarang = new Date().toISOString(), tgl = ktHariIni();
+  const tambah = [], ubah = [], hapusId = [];
+  for (const kt of h.kotak) {
+    const key = hlHal + ':' + kt.k;
+    const judulBawaan = kt.judul || kt.l;
+    const judulIn = kt.tanpaJudul ? '' : document.getElementById('hl-j-' + kt.k).value.trim();
+    const isi = document.getElementById('hl-i-' + kt.k).value.trim();
+    if (kt.tipe === 'tabel' && isi) {
+      const salah = isi.split(/\r?\n/).map((l, i) => [l, i + 1]).find(x => x[0].trim() && x[0].indexOf('|') < 1);
+      if (salah) return galat(kt.l + ', baris ' + salah[1] + ': gunakan format Label | Nilai.');
+    }
+    const simpan = !!isi || (judulIn && judulIn !== judulBawaan);
+    const lama = hlBaris(key);
+    if (!simpan) { if (lama) hapusId.push(lama.id); continue; }
+    const baru = { judul: judulIn || judulBawaan, isi: isi || null, kategori: key };
+    if (!lama) tambah.push(Object.assign({ jenis: 'halaman', tanggal: tgl, terbit: true, updated_at: sekarang }, baru));
+    else if (lama.judul !== baru.judul || (lama.isi || '') !== (isi || '') || String(lama.kategori || '').toLowerCase() !== key || !lama.terbit) ubah.push(Object.assign({ id: lama.id }, baru));
+  }
+  galat('');
+  const btn = document.getElementById('hl-simpan'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+  try {
+    if (tambah.length) { const r = await supabaseClient.from('konten').insert(tambah); if (r.error) throw r.error; }
+    for (const u of ubah) { const r = await supabaseClient.from('konten').update({ judul: u.judul, isi: u.isi, kategori: u.kategori, terbit: true, updated_at: sekarang }).eq('id', u.id); if (r.error) throw r.error; }
+    if (hapusId.length) { const r = await supabaseClient.from('konten').delete().in('id', hapusId); if (r.error) throw r.error; }
+  } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan ' + esc(h.label); return galat('Gagal menyimpan: ' + (e.message || e)); }
+  await hlMuat();
+  alert('Halaman tersimpan. Muat ulang halaman situs untuk melihat perubahan.');
+}
+
+async function hlHapusLama(id) {
+  const r = hlLama.find(x => x.id === id); if (!r) return;
+  if (!confirm('Hapus isi lama "' + r.judul + '" secara permanen? Situs sudah tidak memakainya.')) return;
+  const { error } = await supabaseClient.from('konten').delete().eq('id', id);
+  if (error) { alert('Gagal menghapus: ' + error.message); return; }
+  await hlMuat();
 }
 </script>
 </body>
