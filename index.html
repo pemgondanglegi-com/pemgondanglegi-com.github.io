@@ -3568,7 +3568,7 @@ function petakanKonten(rows) {
     if (f && f.tagName === 'P' && norm(f.textContent) === norm(judul)) f.remove();   // judul yang tertempel di awal isi
     const teks = box.textContent.replace(/\s+/g, ' ').trim();
     return { id: r.id, judul: judul, tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'), icon: '\u{1F4F0}',
-      ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.nama_terkait), ketFoto: kBersih(r.kelas),
+      ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.penulis), ketFoto: kBersih(r.ket_foto),
       foto: kFoto(r.foto_url), menit: Math.max(1, Math.round(teks.split(' ').length / 200)) };
   });
   DATA.pengumuman = per('pengumuman').map(r => ({
@@ -3684,9 +3684,9 @@ async function muatKonten() {
   if (typeof _psbSupabaseClient !== 'undefined' && _psbSupabaseClient) {
     try {
       let { data, error } = await _psbSupabaseClient.from('konten')
-        .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url,urutan')
+        .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url,urutan,penulis,ket_foto')
         .eq('terbit', true).order('tanggal', { ascending: false }).order('id', { ascending: false }).limit(600);
-      if (error && /urutan/i.test(error.message || '')) {   // kolom urutan belum dibuat: muat tanpa kolom itu
+      if (error && /urutan|penulis|ket_foto/i.test(error.message || '')) {   // kolom urutan belum dibuat: muat tanpa kolom itu
         const ulang = await _psbSupabaseClient.from('konten')
           .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url')
           .eq('terbit', true).order('tanggal', { ascending: false }).order('id', { ascending: false }).limit(600);
