@@ -602,7 +602,8 @@ const KT_CFG = {
     { k: 'penulis', l: 'Penulis (opsional)', t: 'text', max: 150 },
     { k: 'ringkasan', l: 'Ringkasan (kartu beranda dan kalimat pembuka artikel)', t: 'textarea', max: 400, rows: 3 },
     { k: 'isi', l: 'Isi Berita', t: 'rich', wajib: true },
-    { k: 'ket_foto', l: 'Keterangan foto (tampil di bawah foto utama, opsional)', t: 'text', max: 200 } ] },
+    { k: 'ket_foto', l: 'Keterangan foto (tampil di bawah foto utama, opsional)', t: 'text', max: 200 },
+    { k: 'slug', l: 'Alamat link (opsional): huruf kecil, angka, tanda hubung. Contoh: hut-ri-2026', t: 'text', max: 80 } ] },
   pengumuman: { label: 'Pengumuman', judul: 'Judul Pengumuman', foto: 'tidak', fields: [
     { k: 'isi', l: 'Isi Pengumuman', t: 'textarea', max: 20000, rows: 8, wajib: true } ] },
   prestasi: { label: 'Prestasi', judul: 'Nama Prestasi / Kejuaraan', foto: 'opsional', fields: [
@@ -768,6 +769,8 @@ function ktBuka(id) {
     const f = inp.files && inp.files[0];
     document.getElementById('kt-foto-pratinjau').innerHTML = f ? '<img src="' + esc(URL.createObjectURL(f)) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;margin-top:8px;">' : '';
   });
+  const sl = document.getElementById('kt-f-slug'), jd = document.getElementById('kt-f-judul');
+  if (sl && jd && !r) jd.addEventListener('blur', () => { if (!sl.value) sl.value = ktSlug(jd.value); });
   const ed = document.querySelector('.kt-rich');
   if (ed) ed.addEventListener('paste', e => { e.preventDefault(); const cd = e.clipboardData, h = cd.getData('text/html'); document.execCommand('insertHTML', false, h ? sanitasiArtikel(h) : artikelDariTeks(cd.getData('text/plain'))); });
   document.getElementById('kt-modal').style.display = 'flex';
@@ -815,6 +818,7 @@ function artikelDariTeks(t) {
   return d.innerHTML;
 }
 function artikelHtml(raw) { raw = String(raw || ''); return ART_RICH.test(raw) ? sanitasiArtikel(raw) : artikelDariTeks(raw); }
+function ktSlug(t) { let s = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); if (s.length > 60) s = s.slice(0, 60).replace(/-[^-]*$/, ''); return s; }
 function ktRichHtml(idf, nilai) {
   const tb = [['bold', '<b>B</b>', 'Tebal'], ['italic', '<i>I</i>', 'Miring'], ['h3', 'Judul bagian', 'Judul bagian'], ['ul', 'Daftar poin', 'Daftar poin'], ['ol', 'Daftar angka', 'Daftar angka'], ['quote', 'Kutipan', 'Kutipan'], ['link', 'Tautan', 'Tautan'], ['unlink', 'Hapus tautan', 'Hapus tautan'], ['clear', 'Hapus format', 'Hapus format']];
   return '<div class="kt-tb">' + tb.map(b => '<button type="button" title="' + b[2] + '" onmousedown="event.preventDefault()" onclick="ktFmt(\'' + b[0] + '\')">' + b[1] + '</button>').join('') + '</div>' +
@@ -843,6 +847,7 @@ async function ktSimpan() {
   for (const f of cfg.fields) {
     const val = ambil(f.k);
     if (f.wajib && !val) return ktGalat(f.l + ' wajib diisi.');
+    if (f.k === 'slug' && val && !(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(val.toLowerCase()) && /[a-z]/i.test(val) && val.length >= 3)) return ktGalat('Alamat link hanya boleh huruf kecil, angka, dan tanda hubung (tanpa spasi), minimal 3 karakter, dan tidak boleh angka saja.');
     if (f.t === 'rich' && val.length > 60000) return ktGalat(f.l + ' terlalu panjang.');
     if (f.t === 'url' && val && !/^https?:\/\//i.test(val)) return ktGalat(f.l + ' harus diawali http:// atau https://.');
     if (f.t === 'number' && val && !new RegExp('^\\d{1,' + (f.max || 4) + '}$').test(val)) return ktGalat(f.l + ' harus berupa angka bulat.');
@@ -855,6 +860,12 @@ async function ktSimpan() {
   if (cfg.foto === 'wajib' && !berkas && !adaFotoLama) return ktGalat('Foto wajib diisi.');
   if (berkas && berkas.size > 20 * 1024 * 1024) return ktGalat('Ukuran foto maksimal 20 MB.');
 
+  if (data.slug) {
+    data.slug = data.slug.toLowerCase();
+    const cek = await supabaseClient.from('konten').select('id').eq('slug', data.slug).limit(1);
+    if (cek.error) return ktGalat('Gagal memeriksa alamat link: ' + cek.error.message + '. Pastikan SQL kolom slug sudah dijalankan.');
+    if (cek.data && cek.data.length && (!ktEdit || cek.data[0].id !== ktEdit.id)) return ktGalat('Alamat link "' + data.slug + '" sudah dipakai artikel lain. Pilih yang berbeda.');
+  }
   ktGalat(''); ktSedangSimpan = true;
   const btn = document.getElementById('kt-simpan'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
   const selesai = () => { ktSedangSimpan = false; btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan'; };
@@ -871,7 +882,7 @@ async function ktSimpan() {
 
     const payload = { jenis: ktJenis, judul, tanggal, terbit: document.getElementById('kt-f-terbit').checked, foto_url: fotoUrl, foto_path: fotoPath, updated_at: new Date().toISOString() };
     KT_SEMUA_KOLOM.forEach(k => { payload[k] = k in data ? data[k] : null; });
-    ['penulis', 'ket_foto'].forEach(k => { if (k in data) payload[k] = data[k]; });   // kolom khusus berita
+    ['penulis', 'ket_foto', 'slug'].forEach(k => { if (k in data) payload[k] = data[k]; });   // kolom khusus berita
     if ('urutan' in data) payload.urutan = data.urutan == null ? null : Number(data.urutan);
 
     const res = ktEdit ? await supabaseClient.from('konten').update(payload).eq('id', ktEdit.id)

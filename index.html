@@ -3568,7 +3568,7 @@ function petakanKonten(rows) {
     if (f && f.tagName === 'P' && norm(f.textContent) === norm(judul)) f.remove();   // judul yang tertempel di awal isi
     const teks = box.textContent.replace(/\s+/g, ' ').trim();
     return { id: r.id, judul: judul, tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'), icon: '\u{1F4F0}',
-      ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.penulis), ketFoto: kBersih(r.ket_foto),
+      ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.penulis), ketFoto: kBersih(r.ket_foto), slug: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(r.slug || '')) ? r.slug : '',
       foto: kFoto(r.foto_url), menit: Math.max(1, Math.round(teks.split(' ').length / 200)) };
   });
   DATA.pengumuman = per('pengumuman').map(r => ({
@@ -3684,9 +3684,9 @@ async function muatKonten() {
   if (typeof _psbSupabaseClient !== 'undefined' && _psbSupabaseClient) {
     try {
       let { data, error } = await _psbSupabaseClient.from('konten')
-        .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url,urutan,penulis,ket_foto')
+        .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url,urutan,penulis,ket_foto,slug')
         .eq('terbit', true).order('tanggal', { ascending: false }).order('id', { ascending: false }).limit(600);
-      if (error && /urutan|penulis|ket_foto/i.test(error.message || '')) {   // kolom urutan belum dibuat: muat tanpa kolom itu
+      if (error && /urutan|penulis|ket_foto|slug/i.test(error.message || '')) {   // kolom urutan belum dibuat: muat tanpa kolom itu
         const ulang = await _psbSupabaseClient.from('konten')
           .select('id,jenis,judul,ringkasan,isi,kategori,tanggal,nama_terkait,kelas,tingkat,medali,tautan,foto_url')
           .eq('terbit', true).order('tanggal', { ascending: false }).order('id', { ascending: false }).limit(600);
@@ -3705,7 +3705,7 @@ async function muatKonten() {
 
 /* =========================================================
    ALAMAT PER HALAMAN: setiap halaman dan detail punya tautan sendiri (#/...)
-   Contoh: https://pemgondanglegi.ponpes.id/#/berita/12   dan   #/psb
+   Contoh: https://pemgondanglegi.ponpes.id/#/berita/12, #/berita/hut-ri-2026 (alamat pendek), dan #/psb
    ========================================================= */
 const SITUS_URL = 'https://pemgondanglegi.ponpes.id/';
 const JUDUL_BERANDA = document.title;
@@ -3746,14 +3746,15 @@ closePage = function () {
   setRuta('');
 };
 
+function kunciItem(item) { return item.slug || item.id; }   // alamat pendek (slug) bila ada, kalau tidak nomor
 function judulItem(item) { return item.judul || item.nama || item.nama_ekskul || ''; }
 
 openDetail = function (type, id) {
   const item = DATA[type] && DATA[type].find(d => d.id === id);
   _openDetailAsli(type, id);
   if (!item) return;
-  setRuta(type + '/' + id, judulItem(item));
-  tambahBagikan(type, id, judulItem(item));
+  setRuta(type + '/' + kunciItem(item), judulItem(item));
+  tambahBagikan(type, kunciItem(item), judulItem(item));
 };
 
 function tambahBagikan(type, id, judul) {
@@ -3787,19 +3788,19 @@ function terapkanRuta() {
     document.title = JUDUL_BERANDA;
     return;
   }
-  if (bagian.length === 2 && RUTE_DETAIL.indexOf(bagian[0]) !== -1 && /^[0-9]+$/.test(bagian[1])) {
+  if (bagian.length === 2 && RUTE_DETAIL.indexOf(bagian[0]) !== -1 && /^[a-z0-9-]+$/i.test(bagian[1])) {
     const dinamis = ['berita', 'pengumuman', 'prestasi', 'alumni'].indexOf(bagian[0]) !== -1;
     if (dinamis && !_kontenSiap) return;      // tunggu data dari database
-    const id = Number(bagian[1]);
-    const item = DATA[bagian[0]] && DATA[bagian[0]].find(d => d.id === id);
+    const angka = /^[0-9]+$/.test(bagian[1]), kunci = bagian[1].toLowerCase();   // nomor, atau alamat pendek (khusus berita)
+    const item = DATA[bagian[0]] && DATA[bagian[0]].find(d => angka ? d.id === Number(kunci) : (bagian[0] === 'berita' && d.slug === kunci));
     if (!item) {                              // tautan tidak dikenal atau sudah dihapus: tetap di beranda
       _ruta = '';
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* abaikan */ }
       return;
     }
     _ruta = r;
-    _openDetailAsli(bagian[0], id);
-    tambahBagikan(bagian[0], id, judulItem(item));
+    _openDetailAsli(bagian[0], item.id);
+    tambahBagikan(bagian[0], kunciItem(item), judulItem(item));
     document.title = judulItem(item) + ' - PEM Gondanglegi Malang';
     return;
   }
