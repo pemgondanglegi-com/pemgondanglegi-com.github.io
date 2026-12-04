@@ -654,7 +654,7 @@ const KT_CFG = {
     { k: 'isi', l: 'Isi sambutan', t: 'textarea', max: 20000, rows: 14, wajib: true } ] }
 };
 const KT_SEMUA_KOLOM = ['ringkasan', 'isi', 'kategori', 'nama_terkait', 'kelas', 'tingkat', 'medali', 'tautan'];
-let ktJenis = 'berita', ktRows = [], ktEdit = null, ktSedangSimpan = false;
+let ktJenis = 'berita', ktRows = [], ktDibaca = {}, ktEdit = null, ktSedangSimpan = false;
 
 function ktHariIni() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
@@ -703,6 +703,8 @@ async function ktMuat() {
     : q.order('tanggal', { ascending: cm.urut === 'asc' }).order('id', { ascending: false });
   const { data, error } = await q.limit(500);
   if (error) { box.innerHTML = '<p style="color:#dc2626;font-weight:600;">Konten belum dapat dimuat: ' + esc(error.message) + '. Pastikan SQL tabel konten sudah dijalankan.</p>'; return; }
+  ktDibaca = {};
+  if (ktJenis === 'berita') { try { const st = await supabaseClient.from('statistik').select('kunci,jumlah').like('kunci', 'berita:%'); (st.data || []).forEach(x => { ktDibaca[x.kunci] = x.jumlah; }); } catch (e) { /* tabel belum ada: abaikan */ } }
   ktRows = data || []; ktRender();
 }
 
@@ -713,7 +715,7 @@ function ktRender() {
   document.getElementById('kt-ringkas').textContent = cfg.label + ': ' + ktRows.length + ' item, ' + terbit + ' terbit, ' + (ktRows.length - terbit) + ' draf';
   if (!ktRows.length) { box.innerHTML = '<div style="padding:40px;text-align:center;color:#94a3b8;"><i class="fas fa-inbox" style="font-size:32px;display:block;margin-bottom:10px;"></i>Belum ada ' + esc(cfg.label.toLowerCase()) + '. Klik <strong>Tambah</strong> untuk membuat yang pertama.</div>'; return; }
   box.innerHTML = ktRows.map(r => {
-    const meta = [cfg.tglLabel === null ? '' : fmtTanggalPendek(r.tanggal), r.nama_terkait, r.kategori].filter(Boolean).join(' · ');
+    const meta = [cfg.tglLabel === null ? '' : fmtTanggalPendek(r.tanggal), r.nama_terkait, r.kategori, ktJenis === 'berita' ? (ktDibaca['berita:' + r.id] || 0) + ' dibaca' : ''].filter(Boolean).join(' · ');
     const thumb = r.foto_url ? '<img src="' + esc(r.foto_url) + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;">'
                              : '<div style="width:56px;height:56px;border-radius:8px;background:#f1f5f9;color:#94a3b8;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-image"></i></div>';
     return '<div class="kt-row">' + thumb +

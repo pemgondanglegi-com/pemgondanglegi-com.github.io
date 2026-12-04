@@ -859,6 +859,10 @@
     line-height: 1.5;
   }
   .footer-info-list i { color: var(--gold-light); margin-top: 2px; flex-shrink: 0; }
+  .stat-live { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; padding: 14px 20px 0; font-size: 13px; color: rgba(255,255,255,0.7); }
+  .stat-live[hidden] { display: none; }
+  .stat-live strong { color: #fff; }
+  .stat-live .fa-circle { font-size: 8px; color: #22c55e; margin-right: 4px; }
   .footer-bottom {
     border-top: 1px solid rgba(255,255,255,0.08);
     padding: 18px 24px;
@@ -1471,6 +1475,10 @@
         <li><i class="fas fa-clock"></i> Senin – Sabtu: 08.00 – 16.00 WIB</li>
       </ul>
     </div>
+  </div>
+  <div class="stat-live" id="stat-live" hidden>
+    <span><i class="far fa-eye"></i> Total kunjungan: <strong id="stat-total">…</strong></span>
+    <span><i class="fas fa-circle"></i> Online sekarang: <strong id="stat-online">–</strong></span>
   </div>
   <div class="footer-bottom">
     <span>&copy; 2026 PEM Gondanglegi Malang. All Rights Reserved.</span>
@@ -2371,7 +2379,8 @@ function openDetail(type, id) {
       <div class="detail-meta-item"><i class="far fa-calendar-alt"></i> ${item.tanggal}</div>
       ${item.penulis ? '<div class="detail-meta-item"><i class="fas fa-user"></i> ' + item.penulis + '</div>' : ''}
       <div class="detail-meta-item"><i class="fas fa-tag"></i> ${item.kategori}</div>
-      <div class="detail-meta-item"><i class="far fa-clock"></i> ${item.menit} menit baca</div>`;
+      <div class="detail-meta-item"><i class="far fa-clock"></i> ${item.menit} menit baca</div>
+      <div class="detail-meta-item"><i class="far fa-eye"></i> <span id="detail-dibaca-n">…</span> dibaca</div>`;
     const lead = item.ringkas && item.isi.toLowerCase().indexOf(item.ringkas.toLowerCase().slice(0, 40)) === -1 ? '<p class="artikel-lead">' + item.ringkas + '</p>' : '';
     document.getElementById('detail-content').innerHTML = `
       ${item.foto ? '<figure class="artikel-foto"><img loading="lazy" decoding="async" src="' + item.foto + '" alt="' + item.judul + '">' + (item.ketFoto ? '<figcaption>' + item.ketFoto + '</figcaption>' : '') + '</figure>' : '<div style="font-size:48px;margin-bottom:16px;">' + item.icon + '</div>'}
@@ -3754,10 +3763,11 @@ openDetail = function (type, id) {
   _openDetailAsli(type, id);
   if (!item) return;
   setRuta(type + '/' + kunciItem(item), judulItem(item));
-  tambahBagikan(type, kunciItem(item), judulItem(item));
+  tambahBagikan(type, kunciItem(item), judulItem(item), item);
 };
 
-function tambahBagikan(type, id, judul) {
+function tambahBagikan(type, id, judul, item) {
+  if (type === 'berita' && item) { try { statBaca(item.id); } catch (e) { /* abaikan */ } }
   const el = document.getElementById('detail-content');
   if (!el || el.querySelector('.bagikan')) return;
   const url = SITUS_URL + '#/' + type + '/' + id;
@@ -3800,7 +3810,7 @@ function terapkanRuta() {
     }
     _ruta = r;
     _openDetailAsli(bagian[0], item.id);
-    tambahBagikan(bagian[0], kunciItem(item), judulItem(item));
+    tambahBagikan(bagian[0], kunciItem(item), judulItem(item), item);
     document.title = judulItem(item) + ' - PEM Gondanglegi Malang';
     return;
   }
@@ -3813,6 +3823,69 @@ function terapkanRuta() {
 
 window.addEventListener('popstate', terapkanRuta);
 window.addEventListener('hashchange', terapkanRuta);
+
+
+/* =========================================================
+   STATISTIK: pembaca per artikel, total kunjungan, dan pengunjung online (realtime)
+   Dicatat lewat fungsi database catat_kunjungan: satu perangkat sekali per hari, tanpa menyimpan IP atau identitas.
+   ========================================================= */
+const STAT = {};
+let _statOnline = null, _statKunciAktif = '', _statPoll = null, _statChan = null;
+const _statBot = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|java\//i.test(navigator.userAgent) || navigator.webdriver === true;
+function statVisitorId() {
+  let id = '';
+  try { id = localStorage.getItem('pem_vid') || ''; } catch (e) { /* abaikan */ }
+  if (!/^[0-9a-f-]{36}$/.test(id)) {
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    try { localStorage.setItem('pem_vid', id); } catch (e) { /* abaikan */ }
+  }
+  return id;
+}
+const _statVid = statVisitorId();
+const statFmt = n => (n == null ? '…' : Number(n).toLocaleString('id-ID'));
+function statTampil() {
+  const t = document.getElementById('stat-total'); if (t) t.textContent = statFmt(STAT.total);
+  const d = document.getElementById('detail-dibaca-n'); if (d && _statKunciAktif) d.textContent = statFmt(STAT[_statKunciAktif] || 0);
+  const o = document.getElementById('stat-online'); if (o) o.textContent = _statOnline == null ? '–' : statFmt(_statOnline);
+  const bar = document.getElementById('stat-live'); if (bar) bar.hidden = STAT.total == null && _statOnline == null;
+}
+async function statMuat() {
+  if (!_psbSupabaseClient) return;
+  try {
+    const { data, error } = await _psbSupabaseClient.from('statistik').select('kunci,jumlah').limit(2000);
+    if (error || !data) return;
+    data.forEach(x => { STAT[x.kunci] = Number(x.jumlah); });
+    statTampil();
+  } catch (e) { /* abaikan */ }
+}
+async function statCatat(kunci) {
+  if (!_psbSupabaseClient || _statBot) return;
+  const hari = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), kk = 'pem_ct_' + kunci;
+  try { if (localStorage.getItem(kk) === hari) return; } catch (e) { /* abaikan */ }
+  try {
+    const { error } = await _psbSupabaseClient.rpc('catat_kunjungan', { p_visitor: _statVid, p_kunci: kunci });
+    if (!error) { try { localStorage.setItem(kk, hari); } catch (e) { /* abaikan */ } }
+  } catch (e) { /* abaikan */ }
+}
+async function statBaca(id) {
+  _statKunciAktif = 'berita:' + id; statTampil();
+  await statCatat(_statKunciAktif); statMuat();
+}
+function statRealtime() {
+  if (!_psbSupabaseClient || _statChan || _statBot) return;
+  try {
+    const ch = _statChan = _psbSupabaseClient.channel('pem-live', { config: { presence: { key: _statVid } } });
+    ch.on('presence', { event: 'sync' }, () => { _statOnline = Object.keys(ch.presenceState()).length; statTampil(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'statistik' }, p => { const r = p.new; if (r && r.kunci) { STAT[r.kunci] = Number(r.jumlah); statTampil(); } })
+      .subscribe(async status => {
+        if (status === 'SUBSCRIBED') { clearInterval(_statPoll); _statPoll = null; try { await ch.track({ t: 1 }); } catch (e) { /* abaikan */ } }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {   // batas koneksi penuh atau terputus: tampil statis, segarkan berkala
+          _statOnline = null; statTampil(); if (!_statPoll) _statPoll = setInterval(statMuat, 30000);
+        }
+      });
+  } catch (e) { /* abaikan */ }
+}
+statMuat(); statRealtime(); statCatat('total').then(statMuat);
 
 
 /* =========================================================
