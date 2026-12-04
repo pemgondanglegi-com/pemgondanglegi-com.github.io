@@ -1656,6 +1656,20 @@
     margin-top: 4px;
   }
 
+  .artikel .artikel-foto { margin: 0 0 22px; }
+  .artikel .artikel-foto img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 14px; display: block; }
+  .artikel figcaption { font-size: 13px; color: var(--gray-500); margin-top: 8px; }
+  .artikel .artikel-lead { font-size: 18px; font-weight: 700; line-height: 1.6; color: var(--navy); }
+  .artikel p { font-size: 16px; line-height: 1.8; }
+  .artikel ul, .artikel ol { margin: 0 0 18px; padding-left: 24px; font-size: 16px; line-height: 1.8; color: var(--gray-700); }
+  .artikel ul { list-style: disc; } .artikel ol { list-style: decimal; } .artikel li { margin-bottom: 6px; }
+  .artikel blockquote { border-left: 4px solid var(--gold); background: var(--gray-50); padding: 12px 18px; margin: 0 0 18px; border-radius: 0 10px 10px 0; font-style: italic; color: var(--gray-700); }
+  .artikel a { color: var(--blue); text-decoration: underline; word-break: break-word; }
+  @media(max-width:768px) {
+    .detail-body:has(.detail-content.artikel) { padding: 20px 10px 36px; }
+    .detail-content.artikel { padding: 22px 16px; border-radius: 16px; }
+    .artikel p, .artikel ul, .artikel ol { line-height: 1.7; }
+  }
   @media(max-width:768px) {
     .detail-body { grid-template-columns: 1fr; }
     .detail-title { font-size: 26px; }
@@ -2299,6 +2313,7 @@ function badgeColor(skala) {
 function openDetail(type, id) {
   const item = DATA[type] && DATA[type].find(d => d.id === id);
   if (!item) return;
+  document.getElementById('detail-content').classList.toggle('artikel', type === 'berita');
   const sectionNames = { prestasi:'Prestasi', berita:'Berita', alumni:'Profil Alumni', pengumuman:'Pengumuman', ekskul:'Ekstrakurikuler' };
   document.getElementById('detail-breadcrumb-section').textContent = sectionNames[type] || type;
   document.getElementById('detail-breadcrumb-title').textContent = (item.judul || item.nama || item.nama_ekskul || '').substring(0,40) + '…';
@@ -2354,11 +2369,13 @@ function openDetail(type, id) {
     document.getElementById('detail-title').textContent = item.judul;
     document.getElementById('detail-meta').innerHTML = `
       <div class="detail-meta-item"><i class="far fa-calendar-alt"></i> ${item.tanggal}</div>
-      <div class="detail-meta-item"><i class="fas fa-tag"></i> ${item.kategori}</div>`;
+      ${item.penulis ? '<div class="detail-meta-item"><i class="fas fa-user"></i> ' + item.penulis + '</div>' : ''}
+      <div class="detail-meta-item"><i class="fas fa-tag"></i> ${item.kategori}</div>
+      <div class="detail-meta-item"><i class="far fa-clock"></i> ${item.menit} menit baca</div>`;
+    const lead = item.ringkas && item.isi.toLowerCase().indexOf(item.ringkas.toLowerCase().slice(0, 40)) === -1 ? '<p class="artikel-lead">' + item.ringkas + '</p>' : '';
     document.getElementById('detail-content').innerHTML = `
-      ${item.foto ? '<img loading="lazy" decoding="async" src="'+item.foto+'" alt="" style="width:100%;max-height:380px;object-fit:cover;border-radius:14px;margin-bottom:18px;">' : '<div style="font-size:48px;margin-bottom:16px;">'+item.icon+'</div>'}
-      <h3>${item.judul}</h3>
-      ${item.isi.split('\n').map(p=>p.trim()?`<p>${p.replace(/•/g,'&bull;')}</p>`:'').join('')}
+      ${item.foto ? '<figure class="artikel-foto"><img loading="lazy" decoding="async" src="' + item.foto + '" alt="' + item.judul + '">' + (item.ketFoto ? '<figcaption>' + item.ketFoto + '</figcaption>' : '') + '</figure>' : '<div style="font-size:48px;margin-bottom:16px;">' + item.icon + '</div>'}
+      ${lead}${item.isiHtml}
       <div style="margin-top:24px;"><button onclick="closePage()" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</button></div>`;
     document.getElementById('detail-sidebar').innerHTML = `
       <div class="sidebar-card">
@@ -3416,6 +3433,45 @@ const ANN_GAYA = [['#e0f2fe', '#0284c7', 'fa-file-alt'], ['#fef3c7', '#d97706', 
 let _galeri = [];
 let _kontenGagal = false;
 
+/* ===== Sanitasi isi artikel (daftar putih): hanya tag aman yang lolos, sisanya dibuang ===== */
+const ART_TAG = { P:'p', DIV:'p', BR:'br', STRONG:'strong', B:'strong', EM:'em', I:'em', H1:'h3', H2:'h3', H3:'h3', H4:'h3', UL:'ul', OL:'ol', LI:'li', BLOCKQUOTE:'blockquote', A:'a' };
+const ART_BUANG = ['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','TEXTAREA','SELECT','BUTTON','FORM','INPUT','LINK','META','TITLE','HEAD','IMG','VIDEO','AUDIO','CANVAS'];
+const ART_RICH = /<\/?(p|br|strong|em|b|i|h[1-6]|ul|ol|li|blockquote|a|div)\b/i;
+function sanitasiArtikel(html) {
+  const doc = new DOMParser().parseFromString('<body>' + String(html == null ? '' : html), 'text/html');
+  const out = document.createElement('div');
+  (function salin(src, dst) {
+    src.childNodes.forEach(n => {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if (n.nodeType !== 1 || ART_BUANG.indexOf(n.tagName.toUpperCase()) !== -1) return;
+      const t = ART_TAG[n.tagName.toUpperCase()];
+      if (!t || (t === 'p' && dst.closest('p,li,h3'))) { salin(n, dst); return; }
+      const el = document.createElement(t);
+      if (t === 'a') {
+        let u = null; try { u = new URL(String(n.getAttribute('href') || '').trim()); } catch (e) {}
+        if (!u || ['http:', 'https:', 'mailto:', 'tel:'].indexOf(u.protocol) === -1 || dst.closest('a')) { salin(n, dst); return; }
+        el.setAttribute('href', u.href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer');
+      }
+      salin(n, el); dst.appendChild(el);
+    });
+  })(doc.body, out);
+  const hasil = document.createElement('div'); let p = null;
+  Array.from(out.childNodes).forEach(n => {
+    if (n.nodeType === 1 && ['P', 'H3', 'UL', 'OL', 'BLOCKQUOTE'].indexOf(n.tagName) !== -1) { p = null; if (n.textContent.trim()) hasil.appendChild(n); return; }
+    if (!p && n.nodeType === 1 && n.tagName === 'BR') return;
+    if (!p) { p = document.createElement('p'); hasil.appendChild(p); }
+    p.appendChild(n);
+  });
+  Array.from(hasil.querySelectorAll('p')).forEach(e => { if (!e.textContent.trim()) e.remove(); });
+  return hasil.innerHTML;
+}
+function artikelDariTeks(t) {
+  const d = document.createElement('div');
+  String(t || '').split(/\r?\n/).forEach(l => { if (l.trim()) { const p = document.createElement('p'); p.textContent = l.trim(); d.appendChild(p); } });
+  return d.innerHTML;
+}
+function artikelHtml(raw) { raw = String(raw || ''); return ART_RICH.test(raw) ? sanitasiArtikel(raw) : artikelDariTeks(raw); }
+
 function kBersih(s) { return String(s == null ? '' : s).replace(/[<>]/g, '').replace(/"/g, "'"); }
 function kFoto(u) { u = String(u || '').trim(); return /^https:\/\//i.test(u) ? u.replace(/["'<>\s]/g, '') : ''; }
 function kTgl(v, pendek) {
@@ -3505,10 +3561,16 @@ function renderTenaga() {
 
 function petakanKonten(rows) {
   const per = j => rows.filter(r => r.jenis === j);
-  DATA.berita = per('berita').map(r => ({
-    id: r.id, judul: kBersih(r.judul), tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'),
-    icon: '\u{1F4F0}', ringkas: kBersih(r.ringkasan), isi: kBersih(r.isi || r.ringkasan || ''), foto: kFoto(r.foto_url)
-  }));
+  DATA.berita = per('berita').map(r => {
+    const judul = kBersih(r.judul), box = document.createElement('div');
+    box.innerHTML = artikelHtml(r.isi || r.ringkasan || '');
+    const norm = x => String(x).toLowerCase().replace(/\s+/g, ' ').trim(), f = box.firstElementChild;
+    if (f && f.tagName === 'P' && norm(f.textContent) === norm(judul)) f.remove();   // judul yang tertempel di awal isi
+    const teks = box.textContent.replace(/\s+/g, ' ').trim();
+    return { id: r.id, judul: judul, tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'), icon: '\u{1F4F0}',
+      ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.nama_terkait), ketFoto: kBersih(r.kelas),
+      foto: kFoto(r.foto_url), menit: Math.max(1, Math.round(teks.split(' ').length / 200)) };
+  });
   DATA.pengumuman = per('pengumuman').map(r => ({
     id: r.id, judul: kBersih(r.judul), tanggal: kTgl(r.tanggal), isi: kBersih(r.isi || '')
   }));

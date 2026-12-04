@@ -126,6 +126,13 @@
   .kt-f label{display:block;font-size:13px;font-weight:600;color:#0a1f44;margin-bottom:5px;}
   .kt-f input[type=text],.kt-f input[type=url],.kt-f input[type=date],.kt-f select,.kt-f textarea{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit;box-sizing:border-box;}
   .kt-f textarea{resize:vertical;}
+  .kt-tb{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+  .kt-tb button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer;}
+  .kt-tb button:hover{background:#f1f5f9;}
+  .kt-rich{min-height:240px;max-height:420px;overflow:auto;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.7;background:#fff;box-sizing:border-box;}
+  .kt-rich:focus{outline:2px solid #1a4faf;}
+  .kt-rich p{margin:0 0 10px;} .kt-rich h3{font-size:17px;margin:12px 0 6px;} .kt-rich ul{list-style:disc;margin:0 0 10px;padding-left:22px;} .kt-rich ol{list-style:decimal;margin:0 0 10px;padding-left:22px;}
+  .kt-rich blockquote{border-left:3px solid #c8922a;padding-left:12px;margin:0 0 10px;color:#475569;font-style:italic;} .kt-rich a{color:#1a4faf;text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -592,8 +599,10 @@ const KT_MEDALI = ['Emas', 'Perak', 'Perunggu', 'Lainnya'];
 const KT_CFG = {
   berita: { label: 'Berita', judul: 'Judul Berita', foto: 'opsional', fields: [
     { k: 'kategori', l: 'Kategori', t: 'text', max: 60, list: ['Kegiatan', 'Akademik', 'Kewirausahaan', 'Organisasi', 'Prestasi', 'Umum'] },
-    { k: 'ringkasan', l: 'Ringkasan (tampil di kartu beranda)', t: 'textarea', max: 400, rows: 3 },
-    { k: 'isi', l: 'Isi Berita', t: 'textarea', max: 20000, rows: 10, wajib: true } ] },
+    { k: 'nama_terkait', l: 'Penulis (opsional)', t: 'text', max: 150 },
+    { k: 'ringkasan', l: 'Ringkasan (kartu beranda dan kalimat pembuka artikel)', t: 'textarea', max: 400, rows: 3 },
+    { k: 'isi', l: 'Isi Berita', t: 'rich', wajib: true },
+    { k: 'kelas', l: 'Keterangan foto (tampil di bawah foto utama, opsional)', t: 'text', max: 200 } ] },
   pengumuman: { label: 'Pengumuman', judul: 'Judul Pengumuman', foto: 'tidak', fields: [
     { k: 'isi', l: 'Isi Pengumuman', t: 'textarea', max: 20000, rows: 8, wajib: true } ] },
   prestasi: { label: 'Prestasi', judul: 'Nama Prestasi / Kejuaraan', foto: 'opsional', fields: [
@@ -729,7 +738,8 @@ function ktBuka(id) {
   const alat = cfg.fields.map(f => {
     const idf = 'kt-f-' + f.k;
     let input;
-    if (f.t === 'textarea') input = '<textarea id="' + idf + '" rows="' + (f.rows || 4) + '" maxlength="' + f.max + '">' + esc(v(f.k)) + '</textarea>';
+    if (f.t === 'rich') input = ktRichHtml(idf, v(f.k));
+    else if (f.t === 'textarea') input = '<textarea id="' + idf + '" rows="' + (f.rows || 4) + '" maxlength="' + f.max + '">' + esc(v(f.k)) + '</textarea>';
     else if (f.t === 'select') input = '<select id="' + idf + '"><option value="">-- Pilih --</option>' + f.opsi.map(o => '<option' + (v(f.k) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
     else input = '<input id="' + idf + '" type="' + (f.t === 'url' ? 'url' : f.t === 'number' ? 'number' : 'text') + '" maxlength="' + f.max + '" value="' + esc(v(f.k)) + '"' + (f.list ? ' list="' + idf + '-dl"' : '') + '>' +
                  (f.list ? '<datalist id="' + idf + '-dl">' + f.list.map(o => '<option value="' + esc(o) + '">').join('') + '</datalist>' : '');
@@ -758,6 +768,8 @@ function ktBuka(id) {
     const f = inp.files && inp.files[0];
     document.getElementById('kt-foto-pratinjau').innerHTML = f ? '<img src="' + esc(URL.createObjectURL(f)) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;margin-top:8px;">' : '';
   });
+  const ed = document.querySelector('.kt-rich');
+  if (ed) ed.addEventListener('paste', e => { e.preventDefault(); const cd = e.clipboardData, h = cd.getData('text/html'); document.execCommand('insertHTML', false, h ? sanitasiArtikel(h) : artikelDariTeks(cd.getData('text/plain'))); });
   document.getElementById('kt-modal').style.display = 'flex';
 }
 
@@ -765,10 +777,65 @@ function ktTutup() { document.getElementById('kt-modal').style.display = 'none';
 function ktGalat(t) { const e = document.getElementById('kt-galat'); if (e) { e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; } }
 function ktBaru() { ktBuka(0); }
 
+/* ===== Sanitasi isi artikel (daftar putih): hanya tag aman yang lolos, sisanya dibuang ===== */
+const ART_TAG = { P:'p', DIV:'p', BR:'br', STRONG:'strong', B:'strong', EM:'em', I:'em', H1:'h3', H2:'h3', H3:'h3', H4:'h3', UL:'ul', OL:'ol', LI:'li', BLOCKQUOTE:'blockquote', A:'a' };
+const ART_BUANG = ['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','TEXTAREA','SELECT','BUTTON','FORM','INPUT','LINK','META','TITLE','HEAD','IMG','VIDEO','AUDIO','CANVAS'];
+const ART_RICH = /<\/?(p|br|strong|em|b|i|h[1-6]|ul|ol|li|blockquote|a|div)\b/i;
+function sanitasiArtikel(html) {
+  const doc = new DOMParser().parseFromString('<body>' + String(html == null ? '' : html), 'text/html');
+  const out = document.createElement('div');
+  (function salin(src, dst) {
+    src.childNodes.forEach(n => {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if (n.nodeType !== 1 || ART_BUANG.indexOf(n.tagName.toUpperCase()) !== -1) return;
+      const t = ART_TAG[n.tagName.toUpperCase()];
+      if (!t || (t === 'p' && dst.closest('p,li,h3'))) { salin(n, dst); return; }
+      const el = document.createElement(t);
+      if (t === 'a') {
+        let u = null; try { u = new URL(String(n.getAttribute('href') || '').trim()); } catch (e) {}
+        if (!u || ['http:', 'https:', 'mailto:', 'tel:'].indexOf(u.protocol) === -1 || dst.closest('a')) { salin(n, dst); return; }
+        el.setAttribute('href', u.href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer');
+      }
+      salin(n, el); dst.appendChild(el);
+    });
+  })(doc.body, out);
+  const hasil = document.createElement('div'); let p = null;
+  Array.from(out.childNodes).forEach(n => {
+    if (n.nodeType === 1 && ['P', 'H3', 'UL', 'OL', 'BLOCKQUOTE'].indexOf(n.tagName) !== -1) { p = null; if (n.textContent.trim()) hasil.appendChild(n); return; }
+    if (!p && n.nodeType === 1 && n.tagName === 'BR') return;
+    if (!p) { p = document.createElement('p'); hasil.appendChild(p); }
+    p.appendChild(n);
+  });
+  Array.from(hasil.querySelectorAll('p')).forEach(e => { if (!e.textContent.trim()) e.remove(); });
+  return hasil.innerHTML;
+}
+function artikelDariTeks(t) {
+  const d = document.createElement('div');
+  String(t || '').split(/\r?\n/).forEach(l => { if (l.trim()) { const p = document.createElement('p'); p.textContent = l.trim(); d.appendChild(p); } });
+  return d.innerHTML;
+}
+function artikelHtml(raw) { raw = String(raw || ''); return ART_RICH.test(raw) ? sanitasiArtikel(raw) : artikelDariTeks(raw); }
+function ktRichHtml(idf, nilai) {
+  const tb = [['bold', '<b>B</b>', 'Tebal'], ['italic', '<i>I</i>', 'Miring'], ['h3', 'Judul bagian', 'Judul bagian'], ['ul', 'Daftar poin', 'Daftar poin'], ['ol', 'Daftar angka', 'Daftar angka'], ['quote', 'Kutipan', 'Kutipan'], ['link', 'Tautan', 'Tautan'], ['unlink', 'Hapus tautan', 'Hapus tautan'], ['clear', 'Hapus format', 'Hapus format']];
+  return '<div class="kt-tb">' + tb.map(b => '<button type="button" title="' + b[2] + '" onmousedown="event.preventDefault()" onclick="ktFmt(\'' + b[0] + '\')">' + b[1] + '</button>').join('') + '</div>' +
+    '<div id="' + idf + '" class="kt-rich" contenteditable="true" role="textbox" aria-multiline="true">' + artikelHtml(nilai) + '</div>' +
+    '<small style="color:#64748b;display:block;margin-top:4px;">Tempel dari situs lain boleh. Format yang tidak aman dibuang otomatis.</small>';
+}
+function ktFmt(c) {
+  const ed = document.querySelector('.kt-rich'); if (!ed) return; ed.focus();
+  const ex = (a, v) => document.execCommand(a, false, v == null ? null : v);
+  const blok = n => { const sudah = String(document.queryCommandValue('formatBlock') || '').toLowerCase() === n; ex('formatBlock', sudah ? 'p' : n); };
+  if (c === 'bold') ex('bold'); else if (c === 'italic') ex('italic');
+  else if (c === 'h3') blok('h3'); else if (c === 'quote') blok('blockquote');
+  else if (c === 'ul') ex('insertUnorderedList'); else if (c === 'ol') ex('insertOrderedList');
+  else if (c === 'link') { const u = (prompt('Alamat tautan (diawali https://)') || '').trim(); if (!u) return; if (!/^(https?:\/\/|mailto:|tel:)/i.test(u)) { alert('Alamat tautan harus diawali https://'); return; } ex('createLink', u); }
+  else if (c === 'unlink') ex('unlink'); else if (c === 'clear') { ex('removeFormat'); ex('formatBlock', 'p'); }
+}
+
 async function ktSimpan() {
   if (ktSedangSimpan) return;
   const cfg = KT_CFG[ktJenis];
-  const ambil = k => { const el = document.getElementById('kt-f-' + k); return el ? el.value.trim() : ''; };
+  const ambil = k => { const el = document.getElementById('kt-f-' + k); if (!el) return ''; if (el.isContentEditable) { const h = sanitasiArtikel(el.innerHTML); return h.replace(/<[^>]*>/g, '').trim() ? h : ''; } return el.value.trim(); };
   const judul = ambil('judul'), tanggal = ambil('tanggal');
   if (judul.length < 3) return ktGalat('Judul minimal 3 karakter.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return ktGalat('Tanggal belum diisi.');
@@ -776,6 +843,7 @@ async function ktSimpan() {
   for (const f of cfg.fields) {
     const val = ambil(f.k);
     if (f.wajib && !val) return ktGalat(f.l + ' wajib diisi.');
+    if (f.t === 'rich' && val.length > 60000) return ktGalat(f.l + ' terlalu panjang.');
     if (f.t === 'url' && val && !/^https?:\/\//i.test(val)) return ktGalat(f.l + ' harus diawali http:// atau https://.');
     if (f.t === 'number' && val && !new RegExp('^\\d{1,' + (f.max || 4) + '}$').test(val)) return ktGalat(f.l + ' harus berupa angka bulat.');
     data[f.k] = val || null;
