@@ -4489,6 +4489,7 @@ inisialisasiTurnstile();
     daftar.forEach(function (x) { x.nodeValue = x.nodeValue.split(dari).join(ke); });
   }
 
+  var HAL_TOMBOL = { profil: 'profil', berita: 'semua-berita', pengumuman: 'semua-pengumuman', prestasi: 'semua-prestasi', psb: 'psb', karya: 'karya', alumni: 'semua-alumni', agenda: 'agenda', galeri: 'galeri', perpustakaan: 'perpustakaan', kesiswaan: 'kesiswaan' };
   function terapkanPengaturan() {
     var p = X.pengaturan, ada = function (k) { return !!p[k]; };
 
@@ -4524,6 +4525,16 @@ inisialisasiTurnstile();
         var v = p['slide' + n + '_' + f], el = s.querySelector(map[f]);
         if (v && el) el.textContent = v;
       });
+      var foto = kFoto(p['slide' + n + '_foto']), im = s.querySelector('.slide-bg');
+      if (foto && im) { im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = foto; im.style.objectPosition = 'center'; }
+      var btn = s.querySelector('.btn-hero'), tb = p['slide' + n + '_tombol'], tj = String(p['slide' + n + '_tujuan'] || '').trim(), hl = HAL_TOMBOL[tj.toLowerCase()];
+      if (btn && tb === '-') btn.style.display = 'none';
+      else if (btn) {
+        if (tb) btn.innerHTML = esc(tb) + ' <i class="fas fa-arrow-right"></i>';
+        if (/^https:\/\//i.test(tj)) { btn.removeAttribute('onclick'); btn.href = tj.replace(/["'<>\s]/g, ''); btn.target = '_blank'; btn.rel = 'noopener noreferrer'; }
+        else if (hl) btn.setAttribute('onclick', "openPage('" + hl + "')");
+        else if (tj.toLowerCase() === 'kontak') btn.setAttribute('onclick', "var k=document.getElementById('kontak');if(k)k.scrollIntoView({behavior:'smooth'})");
+      }
     });
 
     if (ada('tahun_ajaran') && p.tahun_ajaran !== '2027/2028') {

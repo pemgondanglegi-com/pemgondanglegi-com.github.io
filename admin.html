@@ -665,12 +665,12 @@ function ktUUID() {
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
 }
 
-function ktKompres(file) {
+function ktKompres(file, awal, batasKB) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file); const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
-      let sisi = 1280, mutu = 0.8;
+      let sisi = awal || 1280, mutu = 0.8;
       const coba = () => {
         const skala = Math.min(1, sisi / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
@@ -678,7 +678,7 @@ function ktKompres(file) {
         const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
         c.toBlob(b => {
           if (!b) return reject(new Error('Gambar tidak dapat diproses'));
-          if (b.size <= 350 * 1024 || sisi <= 640) resolve(b); else { sisi = Math.round(sisi * 0.75); mutu = Math.max(0.5, mutu - 0.1); coba(); }
+          if (b.size <= (batasKB || 350) * 1024 || sisi <= 640) resolve(b); else { sisi = Math.round(sisi * 0.75); mutu = Math.max(0.5, mutu - 0.1); coba(); }
         }, 'image/jpeg', mutu);
       };
       coba();
@@ -1021,6 +1021,8 @@ KT_CFG.kegiatan = { label: 'Kegiatan Pesantren', judul: 'Nama Kegiatan', foto: '
   if (pk) pk.insertAdjacentHTML('afterend', '<div id="panel-halaman" style="display:none;"></div>');
 })();
 
+const PS_TUJUAN = ['profil', 'berita', 'pengumuman', 'prestasi', 'psb', 'karya', 'alumni', 'agenda', 'galeri', 'perpustakaan', 'kesiswaan', 'kontak'];
+const PS_TUJUAN_BANTU = 'pilih salah satu kata (' + PS_TUJUAN.join(', ') + ') atau alamat lengkap diawali https://';
 const PS_GRUP = [
   { j: 'Kontak', f: [
     ['kontak_alamat', 'Alamat lengkap'], ['kontak_telepon', 'Telepon'],
@@ -1031,9 +1033,12 @@ const PS_GRUP = [
   { j: 'Statistik Beranda (jumlah tenaga pendidik dihitung otomatis)', f: [
     ['stat_tahun', 'Tahun berdiri'], ['stat_santri', 'Santri aktif (contoh: 300+)'], ['stat_prestasi', 'Prestasi diraih'] ] },
   { j: 'PSB', f: [['tahun_ajaran', 'Tahun ajaran PSB (contoh: 2027/2028)']] },
-  { j: 'Slide Beranda 1', f: [['slide1_tag', 'Label kecil'], ['slide1_judul', 'Judul'], ['slide1_teks', 'Teks pendek']] },
-  { j: 'Slide Beranda 2', f: [['slide2_tag', 'Label kecil'], ['slide2_judul', 'Judul'], ['slide2_teks', 'Teks pendek']] },
-  { j: 'Slide Beranda 3', f: [['slide3_tag', 'Label kecil'], ['slide3_judul', 'Judul'], ['slide3_teks', 'Teks pendek']] }
+  { j: 'Slide Beranda 1', foto: 'slide1_foto', f: [['slide1_tag', 'Label kecil'], ['slide1_judul', 'Judul'], ['slide1_teks', 'Teks pendek'],
+    ['slide1_tombol', 'Teks tombol (isi tanda - untuk menyembunyikan tombol)'], ['slide1_tujuan', 'Tujuan tombol: ' + PS_TUJUAN_BANTU]] },
+  { j: 'Slide Beranda 2', foto: 'slide2_foto', f: [['slide2_tag', 'Label kecil'], ['slide2_judul', 'Judul'], ['slide2_teks', 'Teks pendek'],
+    ['slide2_tombol', 'Teks tombol (isi tanda - untuk menyembunyikan tombol)'], ['slide2_tujuan', 'Tujuan tombol: ' + PS_TUJUAN_BANTU]] },
+  { j: 'Slide Beranda 3', foto: 'slide3_foto', f: [['slide3_tag', 'Label kecil'], ['slide3_judul', 'Judul'], ['slide3_teks', 'Teks pendek'],
+    ['slide3_tombol', 'Teks tombol (isi tanda - untuk menyembunyikan tombol)'], ['slide3_tujuan', 'Tujuan tombol: ' + PS_TUJUAN_BANTU]] }
 ];
 let psData = {};
 
@@ -1059,10 +1064,47 @@ function psRender() {
         return '<div class="kt-f"><label for="ps-' + k + '">' + esc(l) + '</label>' +
           (panjang ? '<textarea id="ps-' + k + '" rows="2" maxlength="400">' + esc(v) + '</textarea>'
                    : '<input id="ps-' + k + '" type="text" maxlength="300" value="' + esc(v) + '">') + '</div>';
-      }).join('') + '</div>'
+      }).join('') + (g.foto ? psFotoBlok(g.foto) : '') + '</div>'
     ).join('') +
     '<p id="ps-galat" style="display:none;color:#b91c1c;font-size:13.5px;font-weight:600;margin:6px 0;"></p>' +
     '<button class="btn btn-primary" id="ps-simpan" onclick="psSimpan()"><i class="fas fa-floppy-disk"></i> Simpan Pengaturan</button>';
+}
+
+function psDraf() { const d = {}; PS_GRUP.forEach(g => g.f.forEach(([k]) => { const el = document.getElementById('ps-' + k); if (el) d[k] = el.value; })); return d; }
+function psPulih(d) { Object.keys(d).forEach(k => { const el = document.getElementById('ps-' + k); if (el) el.value = d[k]; }); }
+function psFotoBlok(k) {
+  const r = psData[k], u = r && /^https:\/\//i.test(r.isi || '') ? r.isi : '';
+  return '<div class="kt-f"><label>Foto slide (disarankan foto lebar / landscape; otomatis dikecilkan)</label>' +
+    (u ? '<img src="' + esc(u) + '" alt="" style="display:block;max-width:260px;width:100%;border-radius:8px;margin:4px 0 8px;">' : '<p style="font-size:13px;color:#64748b;margin:2px 0 8px;">Memakai foto bawaan situs.</p>') +
+    '<input type="file" accept="image/*" onchange="psFotoGanti(\'' + k + '\', this)"> ' +
+    (u ? '<button type="button" class="btn btn-sm btn-outline" onclick="psFotoHapus(\'' + k + '\')">Kembalikan foto bawaan</button>' : '') +
+    '<small id="ps-fotostatus-' + k + '" style="display:block;color:#64748b;margin-top:4px;"></small></div>';
+}
+async function psFotoGanti(k, inp) {
+  const berkas = inp.files && inp.files[0]; if (!berkas) return;
+  const st = document.getElementById('ps-fotostatus-' + k), say = t => { if (st) st.textContent = t; };
+  if (berkas.size > 20 * 1024 * 1024) { say('Ukuran foto maksimal 20 MB.'); inp.value = ''; return; }
+  say('Memproses dan mengunggah...');
+  const draf = psDraf(); let pathBaru = '';
+  try {
+    const blob = await ktKompres(berkas, 1600, 450);
+    pathBaru = 'slide/' + ktUUID() + '.jpg';
+    const up = await supabaseClient.storage.from('konten').upload(pathBaru, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    const url = supabaseClient.storage.from('konten').getPublicUrl(pathBaru).data.publicUrl, lama = psData[k], sekarang = new Date().toISOString();
+    const r = lama ? await supabaseClient.from('konten').update({ isi: url, foto_path: pathBaru, terbit: true, updated_at: sekarang }).eq('id', lama.id)
+                   : await supabaseClient.from('konten').insert({ jenis: 'pengaturan', judul: k, isi: url, foto_path: pathBaru, tanggal: ktHariIni(), terbit: true, updated_at: sekarang });
+    if (r.error) throw r.error;
+    if (lama && lama.foto_path) await supabaseClient.storage.from('konten').remove([lama.foto_path]);
+  } catch (e) { if (pathBaru) await supabaseClient.storage.from('konten').remove([pathBaru]); say('Gagal: ' + (e.message || e)); return; }
+  await psMuat(); psPulih(draf);
+}
+async function psFotoHapus(k) {
+  const lama = psData[k]; if (!lama || !confirm('Kembalikan foto bawaan situs untuk slide ini?')) return;
+  const draf = psDraf(), r = await supabaseClient.from('konten').delete().eq('id', lama.id);
+  if (r.error) return alert('Gagal: ' + r.error.message);
+  if (lama.foto_path) await supabaseClient.storage.from('konten').remove([lama.foto_path]);
+  await psMuat(); psPulih(draf);
 }
 
 async function psSimpan() {
@@ -1071,6 +1113,7 @@ async function psSimpan() {
   for (const g of PS_GRUP) for (const [k, l] of g.f) {
     const v = document.getElementById('ps-' + k).value.trim();
     if (v && /^sosmed_/.test(k) && !/^https?:\/\//i.test(v)) return galat(l + ' harus diawali http:// atau https://.');
+    if (v && /_tujuan$/.test(k) && !/^https:\/\//i.test(v) && PS_TUJUAN.indexOf(v.toLowerCase()) === -1) return galat(l.split(':')[0] + ' harus salah satu kata: ' + PS_TUJUAN.join(', ') + ', atau alamat diawali https://.');
     if (v && k === 'whatsapp' && !/^\d{8,15}$/.test(v)) return galat('Nomor WhatsApp hanya angka, diawali 62, tanpa spasi atau +.');
     if (v && k === 'kontak_email' && !/^[^\s@<>"]+@[^\s@<>"]+$/.test(v)) return galat('Format email belum benar.');
     nilai[k] = v;
