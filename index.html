@@ -4863,25 +4863,52 @@ inisialisasiTurnstile();
     document.addEventListener('mouseleave', function () { lepas(cur); cur = null; document.querySelectorAll(MAGNET).forEach(function (m) { m.style.translate = ''; }); });
   }
 
-  /* angka naik dari nol saat terlihat */
+  /* angka naik dari nol saat terlihat: menunggu data selesai dimuat dan selalu berakhir di angka terbaru */
   (function () {
     if (REDUCE || !('IntersectionObserver' in window)) return;
+    function baca(t) {
+      t = String(t).trim(); var m = t.match(/^(\D*)(\d[\d.,]*)(.*)$/); if (!m) return null;
+      var n = parseInt(m[2].replace(/[.,]/g, ''), 10); if (!n || (n >= 1900 && n <= 2100)) return null;
+      return { a: m[1], n: n, z: m[3], teks: t };
+    }
+    function tulis(el, s) { el._tulis = s; el.textContent = s; }
+    function siap() { try { return typeof _kontenSiap === 'undefined' ? true : !!_kontenSiap; } catch (e) { return true; } }
+    function tunggu(fn) {
+      var mulai = Date.now(), siapSejak = 0;
+      (function cek() {
+        var kini = Date.now(); if (siap() && !siapSejak) siapSejak = kini;
+        if ((siapSejak && kini - siapSejak >= 250) || kini - mulai > 2500) fn(); else setTimeout(cek, 80);
+      })();
+    }
     function ubah(el) {
-      var m = el.textContent.trim().match(/^(\D*)(\d[\d.,]*)(.*)$/); if (!m) return;
-      var n = parseInt(m[2].replace(/[.,]/g, ''), 10); if (!n || (n >= 1900 && n <= 2100)) return;
-      var awal = performance.now(), akhir = el.textContent;
-      el._anim = true;
+      el.style.visibility = '';
+      var p = baca(el.textContent); if (!p) { el._akhir = el.textContent; return; }
+      el._anim = true; el._target = p;
+      var awal = performance.now();
       (function langkah(t) {
-        var p = Math.min(1, (t - awal) / 1400), e = 1 - Math.pow(1 - p, 3);
-        el.textContent = p >= 1 ? akhir : m[1] + Math.round(n * e).toLocaleString('id-ID') + m[3];
-        if (p < 1) raf(langkah); else { el._anim = false; el._akhir = akhir; }
+        var tg = el._target, k = Math.min(1, (t - awal) / 1400), e = 1 - Math.pow(1 - k, 3);
+        if (k >= 1) { tulis(el, tg.teks); el._anim = false; el._akhir = tg.teks; return; }
+        tulis(el, tg.a + Math.round(tg.n * e).toLocaleString('id-ID') + tg.z); raf(langkah);
       })(awal);
     }
-    var io = new IntersectionObserver(function (d) { d.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); x.target._lihat = true; ubah(x.target); } }); }, { threshold: 0.6 });
-    document.querySelectorAll('.stat-num').forEach(function (el) {
+    var io = new IntersectionObserver(function (d) {
+      d.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        var el = x.target; io.unobserve(el); el._lihat = true; el.style.visibility = 'hidden';
+        tunggu(function () { ubah(el); });
+      });
+    }, { threshold: 0.6 });
+    var semua = document.querySelectorAll('.stat-num');
+    Array.prototype.forEach.call(semua, function (el) {
       io.observe(el);
-      if (window.MutationObserver) new MutationObserver(function () { if (!el._anim && el._lihat && el.textContent !== el._akhir) ubah(el); }).observe(el, { childList: true, characterData: true, subtree: true });
+      if (window.MutationObserver) new MutationObserver(function () {
+        if (!el._lihat || el.textContent === el._tulis) return;            // abaikan tulisan animasi sendiri
+        var p = baca(el.textContent);
+        if (el._anim) el._target = p || { a: '', n: 0, z: '', teks: el.textContent.trim() };   // angka berubah di tengah animasi: berakhir di angka baru
+        else if (el.style.visibility !== 'hidden' && el.textContent !== el._akhir) ubah(el);
+      }).observe(el, { childList: true, characterData: true, subtree: true });
     });
+    setTimeout(function () { Array.prototype.forEach.call(semua, function (el) { if (el.style.visibility === 'hidden' && !el._anim) el.style.visibility = ''; }); }, 5000);
   })();
 
   /* ---------- pencarian ---------- */
