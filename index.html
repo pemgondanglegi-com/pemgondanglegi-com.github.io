@@ -971,7 +971,6 @@
   #splash .splash-icon{flex:none;width:34vw;max-width:150px;}
   #splash .splash-word{flex:none;width:80vw;max-width:340px;}
 }
-@media (prefers-reduced-motion:reduce){#splash{display:none!important;}}
 @keyframes splashIkon{0%{opacity:0;transform:scale(.35) rotate(-16deg);}60%{opacity:1;}100%{opacity:1;transform:scale(1) rotate(0);}}
 @keyframes splashTulisan{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-26px);}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateX(0);}}
 @keyframes splashMuncul{to{opacity:1;}}
@@ -1063,10 +1062,6 @@ html[dir=rtl] .hero-kubus .k1 { right: auto; left: 6%; } html[dir=rtl] .hero-kub
 html[dir=rtl] .bhs-menu { right: auto; left: 0; }
 html[dir=rtl] .bhs-menu button, html[dir=rtl] .cari-item { text-align: right; }
 html[dir=rtl] .nav-garis { left: auto; right: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .slide.active .slide-bg, .slide.active .slide-tag, .slide.active .slide-title, .slide.active .slide-subtitle, .slide.active .btn-hero { animation: none !important; }
-  .hero-kubus img, .nav-garis, #baca-progres { transition: none; }
-}
 
 
 /* ===== LAYAR LOGO SAAT PINDAH HALAMAN ===== */
@@ -1078,13 +1073,64 @@ html[dir=rtl] .nav-garis { left: auto; right: 0; }
 #pindah-layar.aktif .pl-bar i { animation: pindahBar .6s cubic-bezier(.4,0,.2,1) forwards; }
 @keyframes pindahDenyut { 0%, 100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.07); opacity: 1; } }
 @keyframes pindahBar { to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) { #pindah-layar { display: none !important; } }
 
 /* ===== ANIMASI MUNCUL SAAT DIGULIR ===== */
 .rv-aktif .rv{opacity:0;transform:translateY(30px);transition:opacity .75s ease,transform .75s cubic-bezier(.22,.8,.25,1);transition-delay:var(--rv-d,0ms);will-change:opacity,transform;}
 .rv-aktif .rv.rv-zoom{transform:translateY(16px) scale(.93);}
 .rv-aktif .rv.rv-on{opacity:1;transform:none;}
 @media print{.rv-aktif .rv{opacity:1!important;transform:none!important;transition:none!important;}}
+
+/* ===== ANIMASI TAMBAHAN (ringan: hanya transform dan opacity; berhenti saat tidak terlihat) ===== */
+/* kubus hero melayang pelan; memakai properti translate agar tidak bentrok dengan parallax (transform) */
+.hero-kubus img { animation: kubusMelayang 7s ease-in-out infinite; }
+.hero-kubus .k2 { animation-duration: 9s; animation-delay: -3s; }
+.hero-kubus .k3 { animation-duration: 6s; animation-delay: -1.5s; }
+.hero-kubus.jeda img { animation-play-state: paused; }
+@keyframes kubusMelayang { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+/* efek tekan kartu di layar sentuh (properti scale terpisah dari transform milik animasi muncul) */
+@media (hover: none) {
+  .news-card, .karya-card, .prestasi-item, .alumni-card, .ekskul-card, .announcement-item, .guru-card, .tenaga-card { -webkit-tap-highlight-color: transparent; }
+  .news-card:active, .karya-card:active, .prestasi-item:active, .alumni-card:active, .ekskul-card:active, .announcement-item:active, .guru-card:active, .tenaga-card:active {
+    scale: .975; box-shadow: 0 0 0 2px var(--gold), 0 8px 20px rgba(10,31,68,.14);
+  }
+  .rv-aktif .rv.rv-on { transition-property: opacity, transform, scale, box-shadow; transition-duration: .75s, .75s, .16s, .16s; transition-delay: var(--rv-d,0ms), var(--rv-d,0ms), 0ms, 0ms; }
+}
+
+/* tombol PSB berdenyut lembut dengan cahaya emas (cincin: hanya transform dan opacity) */
+.nav-link.nav-psb { position: relative; }
+.nav-link.nav-psb::after { content: ''; position: absolute; inset: -2px; border-radius: 10px; border: 2px solid rgba(233,184,74,.95); box-shadow: 0 0 14px rgba(233,184,74,.55); opacity: 0; pointer-events: none; animation: psbDenyut 2.6s ease-out infinite; }
+@keyframes psbDenyut { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(1.16, 1.34); opacity: 0; } }
+
+/* menu HP: item muncul satu per satu dengan garis emas */
+@media (max-width: 1240px) {
+  nav[data-open="1"] > .nav-item, nav[data-open="1"] > .nav-link { position: relative; animation: menuMasuk .5s cubic-bezier(.22,.8,.25,1) both; }
+  nav[data-open="1"] > .nav-item::before, nav[data-open="1"] > .nav-link:not(.nav-psb)::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--gold), rgba(233,184,74,0)); transform-origin: left center; pointer-events: none; animation: menuGaris .6s cubic-bezier(.22,.8,.25,1) both; }
+  nav[data-open="1"] > :nth-child(1) { animation-delay: 0.05s; }
+  nav[data-open="1"] > :nth-child(1)::before { animation-delay: 0.17s; }
+  nav[data-open="1"] > :nth-child(2) { animation-delay: 0.11s; }
+  nav[data-open="1"] > :nth-child(2)::before { animation-delay: 0.23s; }
+  nav[data-open="1"] > :nth-child(3) { animation-delay: 0.17s; }
+  nav[data-open="1"] > :nth-child(3)::before { animation-delay: 0.29s; }
+  nav[data-open="1"] > :nth-child(4) { animation-delay: 0.23s; }
+  nav[data-open="1"] > :nth-child(4)::before { animation-delay: 0.35s; }
+  nav[data-open="1"] > :nth-child(5) { animation-delay: 0.29s; }
+  nav[data-open="1"] > :nth-child(5)::before { animation-delay: 0.41s; }
+  nav[data-open="1"] > :nth-child(6) { animation-delay: 0.35s; }
+  nav[data-open="1"] > :nth-child(6)::before { animation-delay: 0.47s; }
+  nav[data-open="1"] > :nth-child(7) { animation-delay: 0.41s; }
+  nav[data-open="1"] > :nth-child(7)::before { animation-delay: 0.53s; }
+  nav[data-open="1"] > :nth-child(8) { animation-delay: 0.47s; }
+  nav[data-open="1"] > :nth-child(8)::before { animation-delay: 0.59s; }
+}
+@keyframes menuMasuk { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes menuGaris { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* logo lengkap di navbar HP: 44px untuk layar 360px ke atas; di bawah itu tetap kubus saja */
+@media (max-width: 1180px) and (min-width: 360px) {
+  header:not(.nav-solid) .logo .lp, header.nav-solid .logo .lb { display: block; height: 44px; width: auto; max-width: calc(100vw - 196px); object-fit: contain; object-position: left center; }
+  header:not(.nav-solid) .logo .kp, header.nav-solid .logo .kb { display: none; }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -4351,7 +4397,7 @@ inisialisasiTurnstile();
 /* Animasi muncul saat digulir: aman bila gagal (konten tetap tampil) */
 (function () {
   try {
-    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!('IntersectionObserver' in window)) return;
     var ZOOM = '.stat-item,.ekskul-card,.guru-card,.tenaga-card,.alumni-card,.prestasi-item,.kegiatan-item';
     var NAIK = '.section-header,.news-card,.announcement-item,.kontak-item,.sp-card,.card-panel,.sidebar-card,.karya-card,.guru-more';
     var io = new IntersectionObserver(function (daftar) {
@@ -4779,7 +4825,7 @@ inisialisasiTurnstile();
 (function () {
   'use strict';
   var FINE = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
-  var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var REDUCE = false; /* animasi penuh di semua perangkat (sengaja tidak mengikuti pengaturan "kurangi gerakan") */
   var $ = function (id) { return document.getElementById(id); };
   var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
   var hdr = document.querySelector('header'), hero = document.querySelector('.hero'), bar = $('baca-progres');
@@ -4797,7 +4843,7 @@ inisialisasiTurnstile();
   function kubusGulir() {
     if (REDUCE || FINE || !kubus.length) return;
     var y = window.scrollY; if (y > 800) return;
-    kubus.forEach(function (k) { k.el.style.transform = 'translateY(' + (y * k.d * 0.12).toFixed(1) + 'px)'; });
+    kubus.forEach(function (k) { k.el.style.transform = 'translateY(' + (y * k.d * 0.2).toFixed(1) + 'px)'; });
   }
   var tick = false;
   window.addEventListener('scroll', function () {
@@ -4831,6 +4877,7 @@ inisialisasiTurnstile();
       wrap.appendChild(im); kubus.push({ el: im, d: c[1] });
     });
     hero.appendChild(wrap);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { wrap.classList.toggle('jeda', !e[0].isIntersecting); }).observe(hero);
     if (FINE) hero.addEventListener('mousemove', function (e) {
       var r = hero.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
       raf(function () { kubus.forEach(function (k) { k.el.style.transform = 'translate(' + (-nx * k.d * 46).toFixed(1) + 'px,' + (-ny * k.d * 34).toFixed(1) + 'px)'; }); });
@@ -4990,7 +5037,7 @@ inisialisasiTurnstile();
 (function () {
   try {
     var L = document.getElementById('pindah-layar');
-    if (!L || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!L) return;
     var sibuk = false, lolos = false, POLA = /^\s*(openDetail|openPage|openProfilTab)\(/;
     document.addEventListener('click', function (e) {
       if (lolos) { lolos = false; return; }
