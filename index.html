@@ -1102,29 +1102,35 @@ html[dir=rtl] .nav-garis { left: auto; right: 0; }
 .nav-link.nav-psb::after { content: ''; position: absolute; inset: -2px; border-radius: 10px; border: 2px solid rgba(233,184,74,.95); box-shadow: 0 0 14px rgba(233,184,74,.55); opacity: 0; pointer-events: none; animation: psbDenyut 2.6s ease-out infinite; }
 @keyframes psbDenyut { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(1.16, 1.34); opacity: 0; } }
 
-/* menu HP: item muncul satu per satu dengan garis emas */
+/* menu HP (layar sampai 1240px): item muncul bertahap, sub-menu akordeon, garis emas meluncur */
 @media (max-width: 1240px) {
-  nav[data-open="1"] > .nav-item, nav[data-open="1"] > .nav-link { position: relative; animation: menuMasuk .5s cubic-bezier(.22,.8,.25,1) both; }
-  nav[data-open="1"] > .nav-item::before, nav[data-open="1"] > .nav-link:not(.nav-psb)::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--gold), rgba(233,184,74,0)); transform-origin: left center; pointer-events: none; animation: menuGaris .6s cubic-bezier(.22,.8,.25,1) both; }
+  nav[data-open="1"] { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+  nav[data-open="1"] > .nav-item, nav[data-open="1"] > .nav-link { animation: menuMasuk .5s cubic-bezier(.22,.8,.25,1) both; }
   nav[data-open="1"] > :nth-child(1) { animation-delay: 0.05s; }
-  nav[data-open="1"] > :nth-child(1)::before { animation-delay: 0.17s; }
   nav[data-open="1"] > :nth-child(2) { animation-delay: 0.11s; }
-  nav[data-open="1"] > :nth-child(2)::before { animation-delay: 0.23s; }
   nav[data-open="1"] > :nth-child(3) { animation-delay: 0.17s; }
-  nav[data-open="1"] > :nth-child(3)::before { animation-delay: 0.29s; }
   nav[data-open="1"] > :nth-child(4) { animation-delay: 0.23s; }
-  nav[data-open="1"] > :nth-child(4)::before { animation-delay: 0.35s; }
   nav[data-open="1"] > :nth-child(5) { animation-delay: 0.29s; }
-  nav[data-open="1"] > :nth-child(5)::before { animation-delay: 0.41s; }
   nav[data-open="1"] > :nth-child(6) { animation-delay: 0.35s; }
-  nav[data-open="1"] > :nth-child(6)::before { animation-delay: 0.47s; }
   nav[data-open="1"] > :nth-child(7) { animation-delay: 0.41s; }
-  nav[data-open="1"] > :nth-child(7)::before { animation-delay: 0.53s; }
   nav[data-open="1"] > :nth-child(8) { animation-delay: 0.47s; }
-  nav[data-open="1"] > :nth-child(8)::before { animation-delay: 0.59s; }
+  nav[data-open="1"] > .nav-item { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+  nav[data-open="1"] .nav-link:not(.nav-psb) { color: var(--navy); }
+  nav[data-open="1"] .nav-link:not(.nav-psb):hover { color: #fff; }
+  nav[data-open="1"] .nav-link i { transition: transform .3s cubic-bezier(.22,.8,.25,1); }
+  nav[data-open="1"] .nav-item.buka > .nav-link i { transform: rotate(180deg); }
+  nav[data-open="1"] .nav-item.buka > .nav-link:not(.nav-psb) { background: var(--navy); color: #fff; }
+  nav[data-open="1"] .dropdown { position: static; width: 100%; min-width: 0; padding-top: 0; opacity: 1; transform: none; pointer-events: auto; z-index: auto; display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .34s cubic-bezier(.22,.8,.25,1), visibility 0s linear .34s; }
+  nav[data-open="1"] .nav-item.buka .dropdown { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  nav[data-open="1"] .dropdown-inner { min-height: 0; overflow: hidden; border: 0; border-radius: 12px; box-shadow: none; background: var(--gray-50); }
+  nav[data-open="1"] .dropdown-inner a { text-align: center; padding: 11px 18px; }
+  nav[data-open="1"] .dropdown-inner a:hover { padding-left: 18px; }
+  nav[data-open="1"] .nav-garis { top: 0; bottom: auto; }
+}
+@media (max-width: 1240px) and (hover: none) {
+  nav[data-open="1"] .nav-item:not(.buka) > .nav-link:hover, nav[data-open="1"] > .nav-link:not(.nav-psb):not(.active):hover { background: transparent; color: var(--navy); }
 }
 @keyframes menuMasuk { from { opacity: 0; transform: translateX(-18px); } }
-@keyframes menuGaris { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* logo lengkap di navbar HP: 44px untuk layar 360px ke atas; di bawah itu tetap kubus saja */
 @media (max-width: 1180px) and (min-width: 360px) {
@@ -4169,8 +4175,8 @@ function switchTab(btn, tab) {
 function toggleMenu() {
   const nav = document.querySelector('nav');
   const isOpen = nav.dataset.open === '1';
-  if (isOpen) { nav.removeAttribute('style'); nav.dataset.open = '0'; }
-  else { nav.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;background:white;padding:16px 24px;box-shadow:0 8px 30px rgba(0,0,0,0.1);z-index:999;'; nav.dataset.open = '1'; }
+  if (isOpen) { nav.removeAttribute('style'); nav.dataset.open = '0'; nav.querySelectorAll('.nav-item.buka').forEach(function (x) { x.classList.remove('buka'); }); var g0 = nav.querySelector('.nav-garis'); if (g0) g0.style.opacity = '0'; }
+  else { nav.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;background:white;padding:16px 24px;box-shadow:0 8px 30px rgba(0,0,0,0.1);z-index:999;'; nav.dataset.open = '1'; setTimeout(function () { if (window.menuHPBuka) window.menuHPBuka(); }, 560); }
 }
 
 // ====================================================
@@ -4858,14 +4864,48 @@ inisialisasiTurnstile();
   /* garis emas yang meluncur di navbar */
   var nav = document.querySelector('header nav');
   if (nav && !REDUCE) {
+    var mqMenu = window.matchMedia ? matchMedia('(max-width:1240px)') : { matches: false };
     var garis = document.createElement('span'); garis.className = 'nav-garis'; nav.appendChild(garis);
     nav.addEventListener('mouseover', function (e) {
-      var a = e.target.closest && e.target.closest('.nav-link'); if (!a || window.innerWidth <= 768) return;
+      var a = e.target.closest && e.target.closest('.nav-link'); if (!a || window.innerWidth <= 768 || mqMenu.matches) return;
       var n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
       garis.style.width = Math.max(10, r.width - 28) + 'px';
       garis.style.transform = 'translateX(' + (r.left - n.left + 14) + 'px)'; garis.style.opacity = '1';
     });
-    nav.addEventListener('mouseleave', function () { garis.style.opacity = '0'; });
+    nav.addEventListener('mouseleave', function () { if (!mqMenu.matches) garis.style.opacity = '0'; });
+
+    /* menu HP: sub-menu akordeon + garis emas yang meluncur ke item yang diketuk */
+    var menuHP = function () { return mqMenu.matches && nav.dataset.open === '1'; };
+    var garisKe = function (a) {
+      if (!a) return;
+      var n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+      garis.style.width = Math.max(10, r.width - 28) + 'px';
+      garis.style.transform = 'translate(' + (r.left - n.left + 14) + 'px,' + (r.bottom - n.top + nav.scrollTop - 5) + 'px)';
+      garis.style.opacity = '1';
+    };
+    var garisKeBertahap = function (a) { garisKe(a); [140, 280, 420].forEach(function (t) { setTimeout(function () { if (menuHP()) garisKe(a); }, t); }); };
+    window.menuHPBuka = function () {
+      if (!menuHP()) return;
+      var a = nav.querySelector(':scope > .nav-item > .nav-link, :scope > .nav-link'); if (!a) return;
+      garis.style.transition = 'none'; garisKe(a); garis.style.opacity = '0'; void garis.offsetWidth;
+      garis.style.transition = ''; garis.style.opacity = '1';
+    };
+    nav.addEventListener('click', function (e) {
+      if (!menuHP()) return;
+      var a = e.target.closest ? e.target.closest('a') : null; if (!a || !nav.contains(a)) return;
+      var item = a.parentNode;
+      if (a.classList.contains('nav-link') && item.classList.contains('nav-item')) {
+        e.preventDefault();
+        var buka = !item.classList.contains('buka');
+        nav.querySelectorAll('.nav-item.buka').forEach(function (x) { x.classList.remove('buka'); });
+        if (buka) item.classList.add('buka');
+        garisKeBertahap(a);
+        return;
+      }
+      if (a.classList.contains('nav-link')) garisKe(a);
+      setTimeout(function () { if (menuHP() && typeof toggleMenu === 'function') toggleMenu(); }, 220);
+    });
+    window.addEventListener('resize', function () { if (!mqMenu.matches && nav.dataset.open === '1' && typeof toggleMenu === 'function') toggleMenu(); });
   }
 
   /* kubus logo parallax di hero */
