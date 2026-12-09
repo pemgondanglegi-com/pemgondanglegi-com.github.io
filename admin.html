@@ -597,7 +597,7 @@ async function hapusSaran(id) {
 const KT_TINGKAT = ['Sekolah', 'Kecamatan', 'Kota', 'Provinsi', 'Nasional', 'Internasional'];
 const KT_MEDALI = ['Emas', 'Perak', 'Perunggu', 'Lainnya'];
 const KT_CFG = {
-  berita: { label: 'Berita', judul: 'Judul Berita', foto: 'opsional', fields: [
+  berita: { label: 'Berita', judul: 'Judul Berita', foto: 'opsional', foto3: true, fields: [
     { k: 'kategori', l: 'Kategori', t: 'text', max: 60, list: ['Kegiatan', 'Akademik', 'Kewirausahaan', 'Organisasi', 'Prestasi', 'Umum'] },
     { k: 'penulis', l: 'Penulis (opsional)', t: 'text', max: 150 },
     { k: 'ringkasan', l: 'Ringkasan (kartu beranda dan kalimat pembuka artikel)', t: 'textarea', max: 400, rows: 3 },
@@ -750,7 +750,18 @@ function ktBuka(id) {
   }).join('');
 
   const catatanHtml = cfg.catatan ? '<p style="font-size:13px;color:#475569;background:#f1f5f9;border-radius:8px;padding:10px 12px;margin:0 0 12px;">' + esc(cfg.catatan) + '</p>' : '';
-  const fotoBlok = cfg.foto === 'tidak' ? '' :
+  const slotFoto = (n, judulSlot, bantuan) => {
+    const s = n === 1 ? '' : String(n), u = r && r['foto_url' + s];
+    return '<div class="kt-f"><label for="kt-f-foto' + s + '">' + judulSlot + '</label>' +
+      (u ? '<div id="kt-foto-lama' + s + '"><img src="' + esc(u) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;display:block;margin-bottom:6px;"><label style="font-weight:400;font-size:13px;"><input type="checkbox" id="kt-f-hapusfoto' + s + '"> Hapus foto ini</label></div>' : '') +
+      '<input type="file" id="kt-f-foto' + s + '" accept="image/jpeg,image/png,image/webp"><div id="kt-foto-pratinjau' + s + '"></div>' +
+      '<small style="color:#64748b;display:block;margin-top:4px;">' + bantuan + '</small></div>';
+  };
+  const fotoBlok = cfg.foto === 'tidak' ? '' : cfg.foto3 ?
+    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;"><div style="font-weight:700;color:#0a1f44;margin-bottom:8px;">Foto berita (maksimal 3)</div>' +
+    slotFoto(1, 'Foto utama (opsional)', 'Tampil di atas artikel dan di kartu berita. Format JPG/PNG/WebP, ukuran otomatis dikecilkan sebelum diunggah.') +
+    slotFoto(2, 'Foto 2 (opsional)', 'Tampil di bawah paragraf pertama artikel.') +
+    slotFoto(3, 'Foto 3 (opsional)', 'Tampil di tengah artikel.') + '</div>' :
     '<div class="kt-f"><label for="kt-f-foto">Foto' + (cfg.foto === 'wajib' ? ' *' : ' (opsional)') + '</label>' +
     (r && r.foto_url ? '<div id="kt-foto-lama"><img src="' + esc(r.foto_url) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;display:block;margin-bottom:6px;"><label style="font-weight:400;font-size:13px;"><input type="checkbox" id="kt-f-hapusfoto"> Hapus foto ini</label></div>' : '') +
     '<input type="file" id="kt-f-foto" accept="image/jpeg,image/png,image/webp"><div id="kt-foto-pratinjau"></div>' +
@@ -766,10 +777,12 @@ function ktBuka(id) {
     '<p id="kt-galat" style="display:none;color:#b91c1c;font-size:13.5px;font-weight:600;margin:6px 0;"></p>' +
     '<div style="display:flex;gap:10px;margin-top:14px;"><button class="btn btn-primary" id="kt-simpan" onclick="ktSimpan()"><i class="fas fa-floppy-disk"></i> Simpan</button><button class="btn btn-outline" onclick="ktTutup()">Batal</button></div>';
 
-  const inp = document.getElementById('kt-f-foto');
-  if (inp) inp.addEventListener('change', () => {
-    const f = inp.files && inp.files[0];
-    document.getElementById('kt-foto-pratinjau').innerHTML = f ? '<img src="' + esc(URL.createObjectURL(f)) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;margin-top:8px;">' : '';
+  ['', '2', '3'].forEach(sfx => {
+    const inp = document.getElementById('kt-f-foto' + sfx);
+    if (inp) inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      document.getElementById('kt-foto-pratinjau' + sfx).innerHTML = f ? '<img src="' + esc(URL.createObjectURL(f)) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;margin-top:8px;">' : '';
+    });
   });
   const sl = document.getElementById('kt-f-slug'), jd = document.getElementById('kt-f-judul');
   if (sl && jd && !r) jd.addEventListener('blur', () => { if (!sl.value) sl.value = ktSlug(jd.value); });
@@ -861,6 +874,13 @@ async function ktSimpan() {
   const adaFotoLama = !!(ktEdit && ktEdit.foto_url) && !hapusFoto;
   if (cfg.foto === 'wajib' && !berkas && !adaFotoLama) return ktGalat('Foto wajib diisi.');
   if (berkas && berkas.size > 20 * 1024 * 1024) return ktGalat('Ukuran foto maksimal 20 MB.');
+  const slot = {};   // foto 2 dan 3 (hanya berita)
+  if (cfg.foto3) for (const n of [2, 3]) {
+    const i2 = document.getElementById('kt-f-foto' + n), b2 = i2 && i2.files && i2.files[0];
+    if (b2 && b2.size > 20 * 1024 * 1024) return ktGalat('Ukuran foto ' + n + ' maksimal 20 MB.');
+    const h2 = document.getElementById('kt-f-hapusfoto' + n);
+    slot[n] = { berkas: b2 || null, hapus: !!(h2 && h2.checked), url: ktEdit ? ktEdit['foto_url' + n] || null : null, path: ktEdit ? ktEdit['foto_path' + n] || null : null, pathBaru: null };
+  }
 
   if (data.slug) {
     data.slug = data.slug.toLowerCase();
@@ -873,29 +893,49 @@ async function ktSimpan() {
   const selesai = () => { ktSedangSimpan = false; btn.disabled = false; btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Simpan'; };
 
   let fotoUrl = ktEdit ? ktEdit.foto_url : null, fotoPath = ktEdit ? ktEdit.foto_path : null, pathBaru = null;
+  const bersihBaru = async () => {   // buang file yang baru diunggah bila penyimpanan batal
+    const p = [pathBaru].concat([2, 3].map(n => slot[n] && slot[n].pathBaru)).filter(Boolean);
+    if (p.length) await supabaseClient.storage.from('konten').remove(p);
+  };
+  const opsiUnggah = Object.assign({ contentType: 'image/jpeg', upsert: false }, cfg.foto3 ? { cacheControl: '31536000' } : {});
   try {
     if (berkas) {
       const blob = await ktKompres(berkas);
       pathBaru = ktJenis + '/' + ktUUID() + '.jpg';
-      const up = await supabaseClient.storage.from('konten').upload(pathBaru, blob, { contentType: 'image/jpeg', upsert: false });
+      const up = await supabaseClient.storage.from('konten').upload(pathBaru, blob, opsiUnggah);
       if (up.error) { pathBaru = null; selesai(); return ktGalat('Foto gagal diunggah: ' + up.error.message + '. Pastikan SQL penyimpanan foto sudah dijalankan.'); }
       fotoUrl = supabaseClient.storage.from('konten').getPublicUrl(pathBaru).data.publicUrl; fotoPath = pathBaru;
     } else if (hapusFoto) { fotoUrl = null; fotoPath = null; }
 
+    for (const n of [2, 3]) {   // foto 2 dan 3: dikecilkan lebih agresif agar hemat bandwidth
+      const sl = slot[n]; if (!sl) continue;
+      if (sl.berkas) {
+        const blob2 = await ktKompres(sl.berkas, 960, 200);
+        sl.pathBaru = ktJenis + '/' + ktUUID() + '.jpg';
+        const up2 = await supabaseClient.storage.from('konten').upload(sl.pathBaru, blob2, opsiUnggah);
+        if (up2.error) { sl.pathBaru = null; await bersihBaru(); selesai(); return ktGalat('Foto ' + n + ' gagal diunggah: ' + up2.error.message); }
+        sl.url = supabaseClient.storage.from('konten').getPublicUrl(sl.pathBaru).data.publicUrl; sl.path = sl.pathBaru;
+      } else if (sl.hapus) { sl.url = null; sl.path = null; }
+    }
+
     const payload = { jenis: ktJenis, judul, tanggal, terbit: document.getElementById('kt-f-terbit').checked, foto_url: fotoUrl, foto_path: fotoPath, updated_at: new Date().toISOString() };
     KT_SEMUA_KOLOM.forEach(k => { payload[k] = k in data ? data[k] : null; });
     ['penulis', 'ket_foto', 'slug'].forEach(k => { if (k in data) payload[k] = data[k]; });   // kolom khusus berita
+    if (cfg.foto3) [2, 3].forEach(n => { payload['foto_url' + n] = slot[n].url; payload['foto_path' + n] = slot[n].path; });
     if ('urutan' in data) payload.urutan = data.urutan == null ? null : Number(data.urutan);
 
     const res = ktEdit ? await supabaseClient.from('konten').update(payload).eq('id', ktEdit.id)
                        : await supabaseClient.from('konten').insert([payload]);
     if (res.error) {
-      if (pathBaru) await supabaseClient.storage.from('konten').remove([pathBaru]);
-      selesai(); return ktGalat('Gagal menyimpan: ' + res.error.message);
+      await bersihBaru();
+      selesai(); return ktGalat('Gagal menyimpan: ' + res.error.message + (/foto_(url|path)[23]/.test(res.error.message || '') ? '. Jalankan dulu SQL penambah kolom foto 2 dan 3 di Supabase.' : ''));
     }
     const lama = ktEdit && ktEdit.foto_path && ktEdit.foto_path !== fotoPath ? ktEdit.foto_path : null;
-    if (lama) await supabaseClient.storage.from('konten').remove([lama]);
-  } catch (e) { selesai(); return ktGalat('Terjadi kesalahan: ' + e.message); }
+    const usang = [lama];
+    if (cfg.foto3 && ktEdit) [2, 3].forEach(n => { const o = ktEdit['foto_path' + n]; if (o && o !== slot[n].path) usang.push(o); });
+    const hapusList = usang.filter(Boolean);
+    if (hapusList.length) await supabaseClient.storage.from('konten').remove(hapusList);
+  } catch (e) { await bersihBaru(); selesai(); return ktGalat('Terjadi kesalahan: ' + e.message); }
 
   selesai(); ktTutup(); await ktMuat();
 }
@@ -912,7 +952,8 @@ async function ktHapus(id) {
   if (!confirm('Hapus "' + r.judul + '" secara permanen? Foto yang terkait juga akan dihapus.')) return;
   const { error } = await supabaseClient.from('konten').delete().eq('id', id);
   if (error) { alert('Gagal menghapus: ' + error.message); return; }
-  if (r.foto_path) await supabaseClient.storage.from('konten').remove([r.foto_path]);
+  const semuaPath = [r.foto_path, r.foto_path2, r.foto_path3].filter(Boolean);
+  if (semuaPath.length) await supabaseClient.storage.from('konten').remove(semuaPath);
   ktRows = ktRows.filter(x => x.id !== id); ktRender();
 }
 
