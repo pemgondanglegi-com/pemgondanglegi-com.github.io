@@ -1226,6 +1226,80 @@ html[dir=rtl] .nav-garis { left: auto; right: 0; }
 .gal-hitung { position: absolute; top: 10px; right: 12px; background: rgba(10,31,68,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
 @media (hover: none) { .gal-nav { display: none; } }
 </style>
+<style id="polesan">
+/* ====== PENYEMPURNAAN TAMPILAN ======
+   Blok terpisah: hapus seluruh blok <style id="polesan"> ini untuk kembali ke tampilan sebelumnya.
+   Hanya CSS, tanpa library; gerak baru hanya memakai transform dan opacity. */
+:root { --gold-grad: linear-gradient(90deg, #c8922a, #e9b84a 50%, #c8922a); --krem: #fbf8f1; --ease: cubic-bezier(.22,.61,.36,1);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23e9b84a' stroke-opacity='.05' stroke-width='1'%3E%3Crect x='12' y='12' width='36' height='36'/%3E%3Cpath d='M30 4L56 30L30 56L4 30Z'/%3E%3C/g%3E%3C/svg%3E"); }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* tipografi */
+.section-title { letter-spacing: -.01em; text-wrap: balance; }
+.section-tag { display: inline-flex; align-items: center; gap: 10px; letter-spacing: .2em; }
+.section-tag::before { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .7; }
+.section-header.center .section-tag::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .7; }
+.stat-num { font-variant-numeric: lining-nums tabular-nums; letter-spacing: .01em; }
+.slide-title { letter-spacing: -.01em; text-wrap: balance; }
+.slide-subtitle, .section-header p { text-wrap: pretty; }
+
+/* pemisah judul: garis emas dengan berlian kecil */
+.section-divider { width: 72px; height: 9px; background: none; position: relative; margin-top: 16px; border-radius: 0; }
+.section-divider::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; background: var(--gold); transform: translateY(-50%) rotate(45deg) scale(.8); }
+.section-divider::after { content: ''; position: absolute; left: 15px; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, var(--gold), rgba(200,146,42,0)); }
+.section-header.center .section-divider { margin: 16px auto 0; }
+.ekskul-section .section-divider { background: none; }
+.ekskul-section .section-divider::before { background: var(--gold-light); }
+.ekskul-section .section-divider::after { background: linear-gradient(90deg, var(--gold-light), rgba(233,184,74,0)); }
+
+/* ritme warna seksi */
+.news-section, .guru-section { background: var(--krem); }
+.stats-bar { border-top: 1px solid rgba(233,184,74,.28); background-image: var(--motif); }
+.ekskul-section { background-image: var(--motif); }
+
+/* kartu: satu gaya bayangan lembut + tepi emas tipis + garis emas saat disentuh */
+.news-card, .guru-card { position: relative; overflow: hidden; border: 1px solid rgba(200,146,42,.16);
+  box-shadow: 0 1px 2px rgba(10,31,68,.04), 0 10px 26px -14px rgba(10,31,68,.18); }
+.news-card:hover, .guru-card:hover { border-color: rgba(200,146,42,.5);
+  box-shadow: 0 2px 4px rgba(10,31,68,.05), 0 20px 38px -18px rgba(10,31,68,.3); }
+.news-card::after, .guru-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold-grad);
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+.news-card:hover::after, .guru-card:hover::after { transform: scaleX(1); }
+
+/* guru tanpa foto: monogram seragam navy dan emas */
+.guru-avatar:not([style*="url("]) { background: radial-gradient(circle at 30% 25%, #1f3d78, var(--navy) 72%) !important; color: var(--gold-light); }
+.guru-avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
+
+/* ekskul: kartu ikon yang lebih halus, kartu foto dengan nama di bawah */
+.ekskul-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 30px;
+  border-radius: 50%; border: 1px solid rgba(233,184,74,.38); background: rgba(255,255,255,.04); transition: border-color .25s; }
+.ekskul-card:hover .ekskul-icon { border-color: rgba(255,255,255,.9); }
+.ekskul-card.ekskul-foto { position: relative; padding: 0; aspect-ratio: 4 / 3; overflow: hidden; display: block; text-align: left; border-color: rgba(233,184,74,.25); background: var(--navy-mid); }
+.ekskul-card.ekskul-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.ekskul-card.ekskul-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,31,68,.88) 0%, rgba(10,31,68,.15) 55%, transparent 100%); }
+.ekskul-card.ekskul-foto .ekskul-name { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; font-size: 14.5px; }
+.ekskul-card.ekskul-foto:hover { background: var(--navy-mid); border-color: var(--gold-light); }
+.ekskul-card.ekskul-foto:hover img { transform: scale(1.06); }
+
+/* hero: lapisan gelap bawah, tombol ajakan kedua */
+.slide-overlay::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(0deg, rgba(10,31,68,.55), transparent); }
+.hero-aksi { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn-hero.btn-hero-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(233,184,74,.85); box-shadow: none; padding: 10.5px 26px; }
+.btn-hero.btn-hero-ghost:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+/* keadaan kosong */
+.kosong-halus { grid-column: 1 / -1; text-align: center; padding: 34px 12px; color: var(--gray-500); font-size: 14px; }
+.kosong-halus p { margin: 0; }
+.kosong-hias { display: block; width: 8px; height: 8px; margin: 0 auto 16px; background: var(--gold); transform: rotate(45deg); opacity: .75;
+  box-shadow: -20px 0 0 -3px var(--gold), 20px 0 0 -3px var(--gold); }
+.kosong-muat { margin-top: 14px; padding: 8px 20px; border-radius: 100px; border: 1.5px solid var(--navy); background: transparent; color: var(--navy); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.kosong-muat:hover { background: var(--navy); color: #fff; }
+
+/* pengunjung yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1364,7 +1438,7 @@ html[dir=rtl] .nav-garis { left: auto; right: 0; }
       <span class="slide-tag">Selamat Datang</span>
       <h1 class="slide-title">PEM Gondanglegi Malang</h1>
       <p class="slide-subtitle">Pesantren Entrepreneur unggulan di Kabupaten Malang. Mencetak Entrepreneur Muda yang siap dan kuat iman.</p>
-      <a href="javascript:void(0)" onclick="openPage('profil')" class="btn-hero">Selengkapnya <i class="fas fa-arrow-right"></i></a>
+      <div class="hero-aksi"><a href="javascript:void(0)" onclick="openPage('profil')" class="btn-hero">Selengkapnya <i class="fas fa-arrow-right"></i></a><a href="javascript:void(0)" onclick="openPage('psb')" class="btn-hero btn-hero-ghost">Daftar PSB 2027/2028</a></div>
     </div>
   </div>
   <div class="slide slide-foto" id="slide-1" style="background:linear-gradient(135deg,#1a3a2a,#1a6b3a);">
@@ -1374,7 +1448,7 @@ html[dir=rtl] .nav-garis { left: auto; right: 0; }
       <span class="slide-tag">Kegiatan Terbaru</span>
       <h1 class="slide-title">Praktik Entrepreneur Santri 2025</h1>
       <p class="slide-subtitle">Santri Santriwati PEM Gondanglegi menjalani praktik Entrepreneur di Madina Building Malang Jawa Timur.</p>
-      <a href="javascript:void(0)" onclick="openPage('semua-berita')" class="btn-hero">Lihat Berita <i class="fas fa-arrow-right"></i></a>
+      <div class="hero-aksi"><a href="javascript:void(0)" onclick="openPage('semua-berita')" class="btn-hero">Lihat Berita <i class="fas fa-arrow-right"></i></a><a href="javascript:void(0)" onclick="openPage('psb')" class="btn-hero btn-hero-ghost">Daftar PSB 2027/2028</a></div>
     </div>
   </div>
   <div class="slide slide-foto" id="slide-2" style="background:linear-gradient(135deg,#3b1a6b,#7c3aed);">
@@ -3740,11 +3814,12 @@ function kTgl(v, pendek) {
   const d = new Date(String(v).slice(0, 10) + 'T00:00:00');
   return isNaN(d) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: pendek ? 'short' : 'long', year: 'numeric' });
 }
-function kKosong(teks) {
-  return '<p style="grid-column:1/-1;text-align:center;color:var(--gray-500);font-size:14px;padding:26px 12px;margin:0;">' + teks + '</p>';
+function kKosong(teks, muatUlang) {
+  return '<div class="kosong-halus"><span class="kosong-hias"></span><p>' + teks + '</p>' +
+    (muatUlang ? '<button type="button" class="kosong-muat" onclick="location.reload()">Muat ulang</button>' : '') + '</div>';
 }
 function KONTEN_KOSONG(jenis) {
-  return kKosong(_kontenGagal ? 'Konten belum dapat dimuat. Silakan muat ulang halaman.' : 'Belum ada ' + jenis + '.');
+  return kKosong(_kontenGagal ? 'Konten belum dapat dimuat saat ini.' : 'Belum ada ' + jenis + '.', _kontenGagal);
 }
 
 const AGENDA_WARNA = ['var(--gold)', 'var(--blue)', '#16a34a', '#7c3aed'];
@@ -5057,7 +5132,10 @@ inisialisasiTurnstile();
     var g = document.querySelector('.ekskul-grid');
     if (!g || !DATA.ekskul.length) return;
     g.innerHTML = DATA.ekskul.map(function (e) {
-      return '<a href="javascript:void(0)" onclick="openDetail(\'ekskul\',' + Number(e.id) + ')" class="ekskul-card"><span class="ekskul-icon">' + esc(e.icon) + '</span><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
+      var f = e.cover || e.foto[0];
+      var klik = 'openDetail(\'ekskul\',' + Number(e.id) + ')';
+      if (f) return '<a href="javascript:void(0)" onclick="' + klik + '" class="ekskul-card ekskul-foto"><img src="' + esc(f) + '" alt="' + esc(e.nama) + '" loading="lazy" decoding="async"><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
+      return '<a href="javascript:void(0)" onclick="' + klik + '" class="ekskul-card"><span class="ekskul-icon">' + esc(e.icon) + '</span><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
     }).join('');
   }
 
