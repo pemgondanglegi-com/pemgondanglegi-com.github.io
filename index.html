@@ -1266,16 +1266,19 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
 .news-card:hover::after, .guru-card:hover::after { transform: scaleX(1); }
 
+/* judul Kotak Saran: putih di atas header navy */
+.form-saran .card-panel-header h3 { color: #fff; font-size: 15px; margin-bottom: 0; }
+
 /* kartu tenaga (halaman Profil) mengikuti gaya kartu lain */
-.tenaga-card { position: relative; overflow: hidden; border: 1px solid rgba(200,146,42,.16);
+.tenaga-grid .tenaga-card { position: relative; overflow: hidden; border: 1px solid rgba(200,146,42,.16);
   box-shadow: 0 1px 2px rgba(10,31,68,.04), 0 10px 26px -14px rgba(10,31,68,.18);
   transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease); }
-.tenaga-card:hover { transform: translateY(-4px); border-color: rgba(200,146,42,.5);
+.tenaga-grid .tenaga-card:hover { transform: translateY(-4px); border-color: rgba(200,146,42,.5);
   box-shadow: 0 2px 4px rgba(10,31,68,.05), 0 20px 38px -18px rgba(10,31,68,.3); }
-.tenaga-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold-grad);
+.tenaga-grid .tenaga-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold-grad);
   transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
-.tenaga-card:hover::after { transform: scaleX(1); }
-.tenaga-photo { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
+.tenaga-grid .tenaga-card:hover::after { transform: scaleX(1); }
+.tenaga-grid .tenaga-photo { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
 
 /* guru tanpa foto: monogram seragam navy dan emas */
 .guru-avatar:not([style*="url("]) { background: radial-gradient(circle at 30% 25%, #1f3d78, var(--navy) 72%) !important; color: var(--gold-light); }
@@ -3875,7 +3878,7 @@ function avatarLokal(nama) {
   const kata = String(nama).replace(/[^A-Za-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
   const ini = ((kata[0] || '?')[0] + (kata[1] ? kata[1][0] : '')).toUpperCase();
   /* monogram seragam: latar navy, cincin emas, huruf emas muda */
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><radialGradient id="g" cx="30%" cy="25%" r="85%"><stop offset="0" stop-color="#1f3d78"/><stop offset="1" stop-color="#0a1f44"/></radialGradient></defs><rect width="200" height="200" fill="url(#g)"/><circle cx="100" cy="100" r="92" fill="none" stroke="#c8922a" stroke-width="4"/><text x="100" y="124" font-size="72" font-weight="700" text-anchor="middle" fill="#f2d58a" font-family="Georgia,\'Times New Roman\',serif">' + ini + '</text></svg>');
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><radialGradient id="g" cx="30%" cy="25%" r="85%"><stop offset="0" stop-color="#1f3d78"/><stop offset="1" stop-color="#0a1f44"/></radialGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="124" font-size="72" font-weight="700" text-anchor="middle" fill="#f2d58a" font-family="Georgia,\'Times New Roman\',serif">' + ini + '</text></svg>');
 }
 function kartuTenaga(g) {
   return '<div class="tenaga-card"><img class="tenaga-photo" loading="lazy" decoding="async" src="' + (g.foto || avatarLokal(g.nama)) + '" alt="' + g.nama + '">' +
