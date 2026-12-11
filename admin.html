@@ -597,7 +597,7 @@ async function hapusSaran(id) {
 const KT_TINGKAT = ['Sekolah', 'Kecamatan', 'Kota', 'Provinsi', 'Nasional', 'Internasional'];
 const KT_MEDALI = ['Emas', 'Perak', 'Perunggu', 'Lainnya'];
 const KT_CFG = {
-  berita: { label: 'Berita', judul: 'Judul Berita', foto: 'opsional', foto3: true, fields: [
+  berita: { label: 'Berita', judul: 'Judul Berita', foto: 'opsional', fotoN: 3, fotoJudul: 'Foto berita (maksimal 3)', fotoSlot: [['Foto utama (opsional)', 'Tampil di atas artikel dan di kartu berita. Format JPG/PNG/WebP, ukuran otomatis dikecilkan sebelum diunggah.'], ['Foto 2 (opsional)', 'Tampil di bawah paragraf pertama artikel.'], ['Foto 3 (opsional)', 'Tampil di tengah artikel.']], fields: [
     { k: 'kategori', l: 'Kategori', t: 'text', max: 60, list: ['Kegiatan', 'Akademik', 'Kewirausahaan', 'Organisasi', 'Prestasi', 'Umum'] },
     { k: 'penulis', l: 'Penulis (opsional)', t: 'text', max: 150 },
     { k: 'ringkasan', l: 'Ringkasan (kartu beranda dan kalimat pembuka artikel)', t: 'textarea', max: 400, rows: 3 },
@@ -633,7 +633,8 @@ const KT_CFG = {
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Motto / kutipan (opsional)', t: 'textarea', max: 300, rows: 2 } ] },
   ekskul: { label: 'Ekskul', judul: 'Nama Ekstrakurikuler', foto: 'opsional', tglLabel: null, urut: 'urutan',
-    catatan: 'Foto di atas menjadi foto sampul. Foto kegiatan ekskul ditambahkan di tab Galeri: isi kolom Album dengan nama ekskul yang SAMA PERSIS dengan judul di sini.', fields: [
+    fotoN: 4, fotoJudul: 'Foto kegiatan (maksimal 4)', fotoSlot: [['Foto 1 (sampul, opsional)', 'Jadi sampul kartu ekskul dan foto pertama di halaman ekskul. Format JPG/PNG/WebP, ukuran otomatis dikecilkan.'], ['Foto 2 (opsional)', 'Foto kegiatan.'], ['Foto 3 (opsional)', 'Foto kegiatan.'], ['Foto 4 (opsional)', 'Foto kegiatan.']],
+    catatan: 'Keempat foto tampil di halaman ekskul (foto 1 juga menjadi sampul kartu). Foto dari tab Galeri dengan Album yang sama persis dengan nama ekskul ini tetap ikut tampil.', fields: [
     { k: 'kategori', l: 'Ikon (satu emoji, contoh: ⚽)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Deskripsi', t: 'textarea', max: 2000, rows: 5, wajib: true } ] },
@@ -757,11 +758,9 @@ function ktBuka(id) {
       '<input type="file" id="kt-f-foto' + s + '" accept="image/jpeg,image/png,image/webp"><div id="kt-foto-pratinjau' + s + '"></div>' +
       '<small style="color:#64748b;display:block;margin-top:4px;">' + bantuan + '</small></div>';
   };
-  const fotoBlok = cfg.foto === 'tidak' ? '' : cfg.foto3 ?
-    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;"><div style="font-weight:700;color:#0a1f44;margin-bottom:8px;">Foto berita (maksimal 3)</div>' +
-    slotFoto(1, 'Foto utama (opsional)', 'Tampil di atas artikel dan di kartu berita. Format JPG/PNG/WebP, ukuran otomatis dikecilkan sebelum diunggah.') +
-    slotFoto(2, 'Foto 2 (opsional)', 'Tampil di bawah paragraf pertama artikel.') +
-    slotFoto(3, 'Foto 3 (opsional)', 'Tampil di tengah artikel.') + '</div>' :
+  const fotoBlok = cfg.foto === 'tidak' ? '' : cfg.fotoN ?
+    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;"><div style="font-weight:700;color:#0a1f44;margin-bottom:8px;">' + esc(cfg.fotoJudul) + '</div>' +
+    cfg.fotoSlot.map((x, i) => slotFoto(i + 1, x[0], x[1])).join('') + '</div>' :
     '<div class="kt-f"><label for="kt-f-foto">Foto' + (cfg.foto === 'wajib' ? ' *' : ' (opsional)') + '</label>' +
     (r && r.foto_url ? '<div id="kt-foto-lama"><img src="' + esc(r.foto_url) + '" alt="" style="max-width:180px;max-height:140px;border-radius:8px;display:block;margin-bottom:6px;"><label style="font-weight:400;font-size:13px;"><input type="checkbox" id="kt-f-hapusfoto"> Hapus foto ini</label></div>' : '') +
     '<input type="file" id="kt-f-foto" accept="image/jpeg,image/png,image/webp"><div id="kt-foto-pratinjau"></div>' +
@@ -777,7 +776,7 @@ function ktBuka(id) {
     '<p id="kt-galat" style="display:none;color:#b91c1c;font-size:13.5px;font-weight:600;margin:6px 0;"></p>' +
     '<div style="display:flex;gap:10px;margin-top:14px;"><button class="btn btn-primary" id="kt-simpan" onclick="ktSimpan()"><i class="fas fa-floppy-disk"></i> Simpan</button><button class="btn btn-outline" onclick="ktTutup()">Batal</button></div>';
 
-  ['', '2', '3'].forEach(sfx => {
+  ['', '2', '3', '4'].forEach(sfx => {
     const inp = document.getElementById('kt-f-foto' + sfx);
     if (inp) inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0];
@@ -874,8 +873,9 @@ async function ktSimpan() {
   const adaFotoLama = !!(ktEdit && ktEdit.foto_url) && !hapusFoto;
   if (cfg.foto === 'wajib' && !berkas && !adaFotoLama) return ktGalat('Foto wajib diisi.');
   if (berkas && berkas.size > 20 * 1024 * 1024) return ktGalat('Ukuran foto maksimal 20 MB.');
-  const slot = {};   // foto 2 dan 3 (hanya berita)
-  if (cfg.foto3) for (const n of [2, 3]) {
+  const slot = {};   // foto 2 dst. (berita: sampai 3, ekskul: sampai 4)
+  const nomorLain = []; for (let n = 2; n <= (cfg.fotoN || 1); n++) nomorLain.push(n);
+  for (const n of nomorLain) {
     const i2 = document.getElementById('kt-f-foto' + n), b2 = i2 && i2.files && i2.files[0];
     if (b2 && b2.size > 20 * 1024 * 1024) return ktGalat('Ukuran foto ' + n + ' maksimal 20 MB.');
     const h2 = document.getElementById('kt-f-hapusfoto' + n);
@@ -894,10 +894,10 @@ async function ktSimpan() {
 
   let fotoUrl = ktEdit ? ktEdit.foto_url : null, fotoPath = ktEdit ? ktEdit.foto_path : null, pathBaru = null;
   const bersihBaru = async () => {   // buang file yang baru diunggah bila penyimpanan batal
-    const p = [pathBaru].concat([2, 3].map(n => slot[n] && slot[n].pathBaru)).filter(Boolean);
+    const p = [pathBaru].concat(nomorLain.map(n => slot[n] && slot[n].pathBaru)).filter(Boolean);
     if (p.length) await supabaseClient.storage.from('konten').remove(p);
   };
-  const opsiUnggah = Object.assign({ contentType: 'image/jpeg', upsert: false }, cfg.foto3 ? { cacheControl: '31536000' } : {});
+  const opsiUnggah = Object.assign({ contentType: 'image/jpeg', upsert: false }, cfg.fotoN ? { cacheControl: '31536000' } : {});
   try {
     if (berkas) {
       const blob = await ktKompres(berkas);
@@ -907,7 +907,7 @@ async function ktSimpan() {
       fotoUrl = supabaseClient.storage.from('konten').getPublicUrl(pathBaru).data.publicUrl; fotoPath = pathBaru;
     } else if (hapusFoto) { fotoUrl = null; fotoPath = null; }
 
-    for (const n of [2, 3]) {   // foto 2 dan 3: dikecilkan lebih agresif agar hemat bandwidth
+    for (const n of nomorLain) {   // foto 2 dst.: dikecilkan lebih agresif agar hemat bandwidth
       const sl = slot[n]; if (!sl) continue;
       if (sl.berkas) {
         const blob2 = await ktKompres(sl.berkas, 960, 200);
@@ -921,18 +921,18 @@ async function ktSimpan() {
     const payload = { jenis: ktJenis, judul, tanggal, terbit: document.getElementById('kt-f-terbit').checked, foto_url: fotoUrl, foto_path: fotoPath, updated_at: new Date().toISOString() };
     KT_SEMUA_KOLOM.forEach(k => { payload[k] = k in data ? data[k] : null; });
     ['penulis', 'ket_foto', 'slug'].forEach(k => { if (k in data) payload[k] = data[k]; });   // kolom khusus berita
-    if (cfg.foto3) [2, 3].forEach(n => { payload['foto_url' + n] = slot[n].url; payload['foto_path' + n] = slot[n].path; });
+    nomorLain.forEach(n => { payload['foto_url' + n] = slot[n].url; payload['foto_path' + n] = slot[n].path; });
     if ('urutan' in data) payload.urutan = data.urutan == null ? null : Number(data.urutan);
 
     const res = ktEdit ? await supabaseClient.from('konten').update(payload).eq('id', ktEdit.id)
                        : await supabaseClient.from('konten').insert([payload]);
     if (res.error) {
       await bersihBaru();
-      selesai(); return ktGalat('Gagal menyimpan: ' + res.error.message + (/foto_(url|path)[23]/.test(res.error.message || '') ? '. Jalankan dulu SQL penambah kolom foto 2 dan 3 di Supabase.' : ''));
+      selesai(); return ktGalat('Gagal menyimpan: ' + res.error.message + (/foto_(url|path)[2-4]/.test(res.error.message || '') ? '. Jalankan dulu SQL penambah kolom foto tambahan di Supabase.' : ''));
     }
     const lama = ktEdit && ktEdit.foto_path && ktEdit.foto_path !== fotoPath ? ktEdit.foto_path : null;
     const usang = [lama];
-    if (cfg.foto3 && ktEdit) [2, 3].forEach(n => { const o = ktEdit['foto_path' + n]; if (o && o !== slot[n].path) usang.push(o); });
+    if (ktEdit) nomorLain.forEach(n => { const o = ktEdit['foto_path' + n]; if (o && o !== slot[n].path) usang.push(o); });
     const hapusList = usang.filter(Boolean);
     if (hapusList.length) await supabaseClient.storage.from('konten').remove(hapusList);
   } catch (e) { await bersihBaru(); selesai(); return ktGalat('Terjadi kesalahan: ' + e.message); }
@@ -952,7 +952,7 @@ async function ktHapus(id) {
   if (!confirm('Hapus "' + r.judul + '" secara permanen? Foto yang terkait juga akan dihapus.')) return;
   const { error } = await supabaseClient.from('konten').delete().eq('id', id);
   if (error) { alert('Gagal menghapus: ' + error.message); return; }
-  const semuaPath = [r.foto_path, r.foto_path2, r.foto_path3].filter(Boolean);
+  const semuaPath = [r.foto_path, r.foto_path2, r.foto_path3, r.foto_path4].filter(Boolean);
   if (semuaPath.length) await supabaseClient.storage.from('konten').remove(semuaPath);
   ktRows = ktRows.filter(x => x.id !== id); ktRender();
 }
