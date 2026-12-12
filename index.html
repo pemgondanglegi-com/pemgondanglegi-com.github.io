@@ -1285,9 +1285,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .guru-avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--gold); }
 
 /* ekskul: kartu ikon yang lebih halus, kartu foto dengan nama di bawah */
-.ekskul-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 30px;
-  border-radius: 50%; border: 1px solid rgba(233,184,74,.38); background: rgba(255,255,255,.04); transition: border-color .25s; }
-.ekskul-card:hover .ekskul-icon { border-color: rgba(255,255,255,.9); }
+.ekskul-icon { display: block; width: 9px; height: 9px; margin: 6px auto 22px; font-size: 0; border: 0; border-radius: 0; background: var(--gold-light); transform: rotate(45deg); transition: background .25s; }
+.ekskul-card:hover .ekskul-icon { background: #fff; }
+.sp-no { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; line-height: 1; color: var(--gold); min-width: 34px; flex-shrink: 0; padding-top: 1px; }
+.tile-tipo { height: 160px; padding: 0 !important; display: flex; align-items: center; justify-content: center; background: var(--navy) var(--motif) !important; }
+.tile-tipo span { width: 12px; height: 12px; background: var(--gold-light); transform: rotate(45deg); }
+.prestasi-medal i { color: #fff; }
 .ekskul-card.ekskul-foto { position: relative; padding: 0; aspect-ratio: 4 / 3; overflow: hidden; display: block; text-align: left; border-color: rgba(233,184,74,.25); background: var(--navy-mid); }
 .ekskul-card.ekskul-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .ekskul-card.ekskul-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,31,68,.88) 0%, rgba(10,31,68,.15) 55%, transparent 100%); }
@@ -1616,12 +1619,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <div class="section-divider"></div>
     </div>
     <div class="ekskul-grid">
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',1)" class="ekskul-card"><span class="ekskul-icon">🏕️</span><div class="ekskul-name">Hisbul Wathan</div></a>
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',2)" class="ekskul-card"><span class="ekskul-icon">⚽</span><div class="ekskul-name">Futsal</div></a>
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',3)" class="ekskul-card"><span class="ekskul-icon">🥋</span><div class="ekskul-name">Beladiri Tapak Suci</div></a>
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',4)" class="ekskul-card"><span class="ekskul-icon">🏀</span><div class="ekskul-name">Basket</div></a>
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',5)" class="ekskul-card"><span class="ekskul-icon">🏐</span><div class="ekskul-name">Voli</div></a>
-      <a href="javascript:void(0)" onclick="openDetail('ekskul',6)" class="ekskul-card"><span class="ekskul-icon">🏸</span><div class="ekskul-name">Badminton</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',1)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Hisbul Wathan</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',2)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Futsal</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',3)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Beladiri Tapak Suci</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',4)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Basket</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',5)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Voli</div></a>
+      <a href="javascript:void(0)" onclick="openDetail('ekskul',6)" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">Badminton</div></a>
     </div>
   </div>
 </section>
@@ -2183,12 +2186,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
         <h2><i class="fas fa-building"></i> Sarana Prasarana</h2>
         <p>PEM Gondanglegi memiliki fasilitas lengkap yang mendukung proses pembelajaran dan pengembangan diri santri.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;">
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">📚</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Perpustakaan</div><div style="font-size:12.5px;color:var(--gray-500);">Koleksi 1.000+ buku, e-library, dan ruang baca yang nyaman</div></div></div>
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">🕌</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Masjid Pesantren</div><div style="font-size:12.5px;color:var(--gray-500);">Masjid berkapasitas 1.000 jamaah sebagai pusat kegiatan spiritual</div></div></div>
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">⚽</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Lapangan Olahraga</div><div style="font-size:12.5px;color:var(--gray-500);">Lapangan futsal, basket, voli, dan area beladiri</div></div></div>
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">🏠</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Asrama Santri</div><div style="font-size:12.5px;color:var(--gray-500);">Asrama putra dan putri berkapasitas 300 santri</div></div></div>
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">🏥</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">UKS</div><div style="font-size:12.5px;color:var(--gray-500);">Unit Kesehatan Sekolah dengan tenaga medis profesional</div></div></div>
-          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div style="font-size:28px;flex-shrink:0;">🍽️</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Kantin Sehat</div><div style="font-size:12.5px;color:var(--gray-500);">Kantin bersih dengan menu bergizi dan harga terjangkau</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">01</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Perpustakaan</div><div style="font-size:12.5px;color:var(--gray-500);">Koleksi 1.000+ buku, e-library, dan ruang baca yang nyaman</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">02</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Masjid Pesantren</div><div style="font-size:12.5px;color:var(--gray-500);">Masjid berkapasitas 1.000 jamaah sebagai pusat kegiatan spiritual</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">03</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Lapangan Olahraga</div><div style="font-size:12.5px;color:var(--gray-500);">Lapangan futsal, basket, voli, dan area beladiri</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">04</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Asrama Santri</div><div style="font-size:12.5px;color:var(--gray-500);">Asrama putra dan putri berkapasitas 300 santri</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">05</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">UKS</div><div style="font-size:12.5px;color:var(--gray-500);">Unit Kesehatan Sekolah dengan tenaga medis profesional</div></div></div>
+          <div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;"><div class="sp-no">06</div><div><div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">Kantin Sehat</div><div style="font-size:12.5px;color:var(--gray-500);">Kantin bersih dengan menu bergizi dan harga terjangkau</div></div></div>
         </div>
       </div>
     </div>
@@ -2199,12 +2202,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
         <h2><i class="fas fa-mosque"></i> Kegiatan Pesantren</h2>
         <p>PEM Gondanglegi mengintegrasikan kegiatan pesantren dalam keseharian santri sebagai pembentuk karakter dan spiritualitas.</p>
         <div class="kegiatan-grid">
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">🕌</div><div>Sholat Subuh Berjamaah</div></div>
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">📖</div><div>Tahfidz &amp; Tilawah Al-Quran</div></div>
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">📚</div><div>Kajian Kitab Kuning</div></div>
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">🎶</div><div>Hadroh &amp; Shalawat</div></div>
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">🤝</div><div>Bakti Sosial Masyarakat</div></div>
-          <div class="kegiatan-item"><div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">🌙</div><div>Pesantren Kilat Ramadan</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Sholat Subuh Berjamaah</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Tahfidz &amp; Tilawah Al-Quran</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Kajian Kitab Kuning</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Hadroh &amp; Shalawat</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Bakti Sosial Masyarakat</div></div>
+          <div class="kegiatan-item"><div class="tile-tipo"><span></span></div><div>Pesantren Kilat Ramadan</div></div>
         </div>
       </div>
     </div>
@@ -2552,22 +2555,22 @@ const DATA = {
   biaya: [],
   sambutan: null,
   ekskul: [
-    { id:1, nama:'Hisbul Wathan', icon:'🏕️', deskripsi:'Hisbul Wathan (HW) adalah gerakan kepanduan Muhammadiyah yang membentuk karakter santri yang tangguh, mandiri, disiplin, dan cinta alam. Kegiatan meliputi kemah, survival training, dan bakti sosial.',
+    { id:1, nama:'Hisbul Wathan', deskripsi:'Hisbul Wathan (HW) adalah gerakan kepanduan Muhammadiyah yang membentuk karakter santri yang tangguh, mandiri, disiplin, dan cinta alam. Kegiatan meliputi kemah, survival training, dan bakti sosial.',
       foto:[],
       ket:['Kemah Tahunan HW','Latihan sandi dan peta kompas','Bakti sosial di desa sekitar','Upacara pelantikan anggota HW']},
-    { id:2, nama:'Futsal', icon:'⚽', deskripsi:'Ekstrakurikuler Futsal melatih ketangkasan, kerja sama tim, dan sportivitas santri. Tim futsal PEM Gondanglegi aktif mengikuti pertandingan persahabatan dan turnamen antar sekolah.',
+    { id:2, nama:'Futsal', deskripsi:'Ekstrakurikuler Futsal melatih ketangkasan, kerja sama tim, dan sportivitas santri. Tim futsal PEM Gondanglegi aktif mengikuti pertandingan persahabatan dan turnamen antar sekolah.',
       foto:[],
       ket:['Latihan rutin futsal','Pertandingan persahabatan antar sekolah','Seleksi tim inti sekolah','Turnamen futsal pelajar']},
-    { id:3, nama:'Beladiri Tapak Suci', icon:'🥋', deskripsi:'Tapak Suci adalah seni beladiri pencak silat khas Muhammadiyah yang melatih fisik, mental, dan spiritual santri. Anggota aktif berlatih rutin dan mengikuti kejuaraan pencak silat.',
+    { id:3, nama:'Beladiri Tapak Suci', deskripsi:'Tapak Suci adalah seni beladiri pencak silat khas Muhammadiyah yang melatih fisik, mental, dan spiritual santri. Anggota aktif berlatih rutin dan mengikuti kejuaraan pencak silat.',
       foto:[],
       ket:['Latihan jurus dan teknik dasar','Ujian kenaikan tingkat sabuk','Kejuaraan pencak silat pelajar','Pelatihan fisik dan mental']},
-    { id:4, nama:'Basket', icon:'🏀', deskripsi:'Ekstrakurikuler Basket membina santri dalam teknik dasar, strategi, dan kerja sama tim bola basket. Tim basket sekolah aktif berlatih dan bertanding di berbagai kompetisi pelajar.',
+    { id:4, nama:'Basket', deskripsi:'Ekstrakurikuler Basket membina santri dalam teknik dasar, strategi, dan kerja sama tim bola basket. Tim basket sekolah aktif berlatih dan bertanding di berbagai kompetisi pelajar.',
       foto:[],
       ket:['Latihan teknik dasar basket','Pertandingan persahabatan antar sekolah','Seleksi tim basket sekolah','Kompetisi basket pelajar']},
-    { id:5, nama:'Voli', icon:'🏐', deskripsi:'Ekstrakurikuler Voli melatih santri dalam teknik passing, smash, dan strategi permainan bola voli. Tim voli sekolah rutin berlatih dan berpartisipasi dalam turnamen antar sekolah.',
+    { id:5, nama:'Voli', deskripsi:'Ekstrakurikuler Voli melatih santri dalam teknik passing, smash, dan strategi permainan bola voli. Tim voli sekolah rutin berlatih dan berpartisipasi dalam turnamen antar sekolah.',
       foto:[],
       ket:['Latihan teknik dasar voli','Pertandingan persahabatan antar sekolah','Seleksi tim voli sekolah','Turnamen voli pelajar']},
-    { id:6, nama:'Badminton', icon:'🏸', deskripsi:'Ekstrakurikuler Badminton mengasah kelincahan, kecepatan, dan strategi santri dalam olahraga bulu tangkis. Anggota aktif berlatih dan mewakili sekolah di kejuaraan badminton pelajar.',
+    { id:6, nama:'Badminton', deskripsi:'Ekstrakurikuler Badminton mengasah kelincahan, kecepatan, dan strategi santri dalam olahraga bulu tangkis. Anggota aktif berlatih dan mewakili sekolah di kejuaraan badminton pelajar.',
       foto:[],
       ket:['Latihan teknik dasar badminton','Pertandingan persahabatan antar sekolah','Seleksi tim badminton sekolah','Kejuaraan badminton pelajar']},
   ],
@@ -2637,9 +2640,8 @@ function renderEkskulList() {
   if (!el) return;
   el.innerHTML = DATA.ekskul.map(e => `
     <div onclick="openDetail('ekskul',${e.id})" style="background:white;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.07);overflow:hidden;cursor:pointer;transition:all .2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(0,0,0,.12)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.07)'">
-      ${(e.foto[0] || e.cover) ? '<img loading="lazy" decoding="async" alt="" src="' + (e.foto[0] || e.cover) + '" style="width:100%;height:180px;object-fit:cover;display:block;">' : '<div style="height:180px;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">' + e.icon + '</div>'}
+      ${(e.foto[0] || e.cover) ? '<img loading="lazy" decoding="async" alt="" src="' + (e.foto[0] || e.cover) + '" style="width:100%;height:180px;object-fit:cover;display:block;">' : '<div class="tile-tipo" style="height:180px;"><span></span></div>'}
       <div style="padding:18px;">
-        <div style="font-size:28px;margin-bottom:8px;">${e.icon}</div>
         <div style="font-weight:700;font-size:15px;color:var(--navy);margin-bottom:6px;">${e.nama}</div>
         ${e.foto.length ? '<div style="font-size:12.5px;color:var(--gray-500);">' + e.foto.length + ' foto kegiatan</div>' : ''}
       </div>
@@ -2675,7 +2677,7 @@ function openDetail(type, id) {
       <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:28px;">
         <img loading="lazy" decoding="async" src="${item.foto}" alt="${item.siswa}" style="width:140px;height:160px;object-fit:cover;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.15);flex-shrink:0;">
         <div>
-          <div style="font-size:48px;margin-bottom:8px;">${item.medal}</div>
+          <div style="font-size:40px;margin-bottom:8px;color:var(--gold);">${item.medal}</div>
           <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:6px;">${item.judul}</h2>
           <div style="font-size:14px;color:var(--gray-500);">${item.siswa} · ${item.kelas}</div>
           <div style="margin-top:10px;"><span class="prestasi-badge ${item.badge||''}" style="font-size:12px;padding:4px 14px;border-radius:100px;${badgeColor(item.skala)}">${item.skala}</span></div>
@@ -2729,7 +2731,7 @@ function openDetail(type, id) {
         <div class="sidebar-list">
           ${DATA.berita.filter(b=>b.id!==id).map(b=>`
             <div class="sidebar-list-item" onclick="openDetail('berita',${b.id})">
-              <div style="font-size:22px">${b.icon}</div>
+              <div style="font-size:20px;color:var(--gold);width:26px;text-align:center;flex-shrink:0;">${b.icon}</div>
               <div><div class="sidebar-info-title">${b.judul}</div><div class="sidebar-info-meta">${b.tanggal}</div></div>
             </div>`).join('')}
         </div>
@@ -2771,7 +2773,7 @@ function openDetail(type, id) {
     document.getElementById('detail-meta').innerHTML = `
       <div class="detail-meta-item"><i class="far fa-calendar-alt"></i> ${item.tanggal}</div>`;
     document.getElementById('detail-content').innerHTML = `
-      <div style="font-size:48px;margin-bottom:16px;">📢</div>
+      <div style="font-size:34px;margin-bottom:16px;color:var(--gold);"><i class="fas fa-bullhorn"></i></div>
       <h3>${item.judul}</h3>
       ${item.isi.split('\n').map(p=>p.trim()?`<p>${p.replace(/•/g,'&bull;')}</p>`:'').join('')}
       <div style="margin-top:24px;"><button onclick="closePage()" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</button></div>`;
@@ -2781,7 +2783,7 @@ function openDetail(type, id) {
         <div class="sidebar-list">
           ${DATA.pengumuman.filter(p=>p.id!==id).map(p=>`
             <div class="sidebar-list-item" onclick="openDetail('pengumuman',${p.id})">
-              <div style="font-size:22px">📢</div>
+              <div style="font-size:20px;color:var(--gold);width:26px;text-align:center;flex-shrink:0;"><i class="fas fa-bullhorn"></i></div>
               <div><div class="sidebar-info-title">${p.judul}</div><div class="sidebar-info-meta">${p.tanggal}</div></div>
             </div>`).join('')}
         </div>
@@ -2800,7 +2802,6 @@ function openDetail(type, id) {
       </div>`).join('');
     document.getElementById('detail-content').innerHTML = `
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:2px solid var(--gray-100);">
-        <div style="font-size:52px;width:72px;height:72px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:18px;display:flex;align-items:center;justify-content:center;">${e.icon}</div>
         <div>
           <h2 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--navy);margin-bottom:4px;">${e.nama}</h2>
           <div style="font-size:13px;color:var(--gray-500);">${e.foto.length ? '<i class="fas fa-images"></i> ' + e.foto.length + ' Foto Kegiatan' : ''}</div>
@@ -2815,7 +2816,6 @@ function openDetail(type, id) {
         <div class="sidebar-list">
           ${DATA.ekskul.filter(x=>x.id!==id).map(x=>`
             <div class="sidebar-list-item" onclick="openDetail('ekskul',${x.id})">
-              <div style="font-size:28px;width:44px;height:44px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${x.icon}</div>
               <div>
                 <div class="sidebar-info-title">${x.nama}</div>
                 <div class="sidebar-info-meta"><i class="fas fa-images"></i> ${x.foto.length} foto kegiatan</div>
@@ -2839,7 +2839,7 @@ function renderSemuaPrestasi() {
     <div onclick="openDetail('prestasi',${p.id})" style="display:flex;gap:16px;padding:18px 20px;background:white;border-radius:14px;border-left:4px solid var(--gold);box-shadow:0 2px 12px rgba(0,0,0,0.05);align-items:flex-start;cursor:pointer;transition:all .2s;margin-bottom:12px;" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform=''">
       <img loading="lazy" decoding="async" alt="" src="${p.foto}" style="width:56px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;">
       <div style="flex:1;">
-        <div style="font-size:22px;margin-bottom:4px;">${p.medal}</div>
+        <div style="font-size:20px;margin-bottom:4px;color:var(--gold);">${p.medal}</div>
         <div style="font-weight:700;color:var(--navy);font-size:14.5px;margin-bottom:4px;">${p.judul}</div>
         <div style="font-size:12.5px;color:var(--gray-500);">${p.tanggal} · ${p.siswa} · ${p.kelas}</div>
       </div>
@@ -2853,7 +2853,7 @@ function renderSemuaPrestasi() {
 function renderSemuaPengumuman() {
   document.getElementById('sp-pengumuman-list').innerHTML = DATA.pengumuman.map(p=>`
     <div onclick="openDetail('pengumuman',${p.id})" style="display:flex;gap:16px;padding:18px 20px;background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.05);align-items:flex-start;cursor:pointer;transition:all .2s;margin-bottom:12px;" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform=''">
-      <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">📢</div>
+      <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--gold-light);flex-shrink:0;"><i class="fas fa-bullhorn"></i></div>
       <div style="flex:1;">
         <div style="font-weight:700;color:var(--navy);font-size:14.5px;margin-bottom:4px;">${p.judul}</div>
         <div style="font-size:12.5px;color:var(--gray-500);"><i class="far fa-calendar-alt"></i> ${p.tanggal}</div>
@@ -2866,7 +2866,7 @@ function renderSemuaPengumuman() {
 function renderSemuaBerita() {
   document.getElementById('sb-list').innerHTML = DATA.berita.map(b=>`
     <div onclick="openDetail('berita',${b.id})" style="display:flex;gap:16px;padding:18px;background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.05);cursor:pointer;transition:all .2s;margin-bottom:14px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-      <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">${b.icon}</div>
+      <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold-light);flex-shrink:0;">${b.icon}</div>
       <div>
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:rgba(26,79,175,.1);color:var(--blue);padding:2px 10px;border-radius:100px;display:inline-block;margin-bottom:6px;">${b.kategori}</div>
         <div style="font-weight:700;color:var(--navy);font-size:15px;margin-bottom:4px;">${b.judul}</div>
@@ -3777,7 +3777,6 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutu
    Dikelola lewat panel admin (tab Konten).
    ========================================================= */
 const KONTEN_FOTO_KOSONG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64'%3E%3Crect width='56' height='64' fill='%23e5e7eb'/%3E%3C/svg%3E";
-const MEDALI_EMOJI = { 'Emas': '\u{1F947}', 'Perak': '\u{1F948}', 'Perunggu': '\u{1F949}' };
 const MEDALI_KELAS = { 'Emas': 'medal-emas', 'Perak': 'medal-perak', 'Perunggu': 'medal-perunggu' };
 const ANN_GAYA = [['#e0f2fe', '#0284c7', 'fa-file-alt'], ['#fef3c7', '#d97706', 'fa-award'], ['#f0fdf4', '#16a34a', 'fa-clipboard-list'], ['#fdf2f8', '#9333ea', 'fa-users']];
 let _galeri = [];
@@ -3792,7 +3791,7 @@ function sanitasiArtikel(html) {
   const out = document.createElement('div');
   (function salin(src, dst) {
     src.childNodes.forEach(n => {
-      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(hapusEmoji(n.nodeValue))); return; }
       if (n.nodeType !== 1 || ART_BUANG.indexOf(n.tagName.toUpperCase()) !== -1) return;
       const t = ART_TAG[n.tagName.toUpperCase()];
       if (!t || (t === 'p' && dst.closest('p,li,h3'))) { salin(n, dst); return; }
@@ -3822,7 +3821,9 @@ function artikelDariTeks(t) {
 }
 function artikelHtml(raw) { raw = String(raw || ''); return ART_RICH.test(raw) ? sanitasiArtikel(raw) : artikelDariTeks(raw); }
 
-function kBersih(s) { return String(s == null ? '' : s).replace(/[<>]/g, '').replace(/"/g, "'"); }
+/* tanpa emoji di seluruh situs, termasuk teks yang diketik dari admin */
+function hapusEmoji(t) { return String(t == null ? '' : t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{FE0F}\u{200D}\u{20E3}]+/gu, ''); }
+function kBersih(s) { return hapusEmoji(s).replace(/[<>]/g, '').replace(/"/g, "'"); }
 function kFoto(u) { u = String(u || '').trim(); return /^https:\/\//i.test(u) ? u.replace(/["'<>\s]/g, '') : ''; }
 function kTgl(v, pendek) {
   const d = new Date(String(v).slice(0, 10) + 'T00:00:00');
@@ -3939,7 +3940,7 @@ function petakanKonten(rows) {
     const norm = x => String(x).toLowerCase().replace(/\s+/g, ' ').trim(), f = box.firstElementChild;
     if (f && f.tagName === 'P' && norm(f.textContent) === norm(judul)) f.remove();   // judul yang tertempel di awal isi
     const teks = box.textContent.replace(/\s+/g, ' ').trim();
-    return { id: r.id, judul: judul, tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'), icon: '\u{1F4F0}',
+    return { id: r.id, judul: judul, tanggal: kTgl(r.tanggal, true), kategori: kBersih(r.kategori || 'Berita'), icon: '<i class="far fa-newspaper"></i>',
       ringkas: kBersih(r.ringkasan), isi: teks, isiHtml: box.innerHTML, penulis: kBersih(r.penulis), ketFoto: kBersih(r.ket_foto), slug: /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(r.slug || '')) ? r.slug : '',
       foto: kFoto(r.foto_url), foto2: kFoto(r.foto_url2), foto3: kFoto(r.foto_url3), menit: Math.max(1, Math.round(teks.split(' ').length / 200)) };
   });
@@ -3952,7 +3953,7 @@ function petakanKonten(rows) {
   }));
   DATA.prestasi = per('prestasi').map(r => ({
     id: r.id, judul: kBersih(r.judul), tanggal: kTgl(r.tanggal), siswa: kBersih(r.nama_terkait || '-'), kelas: kBersih(r.kelas || '-'),
-    skala: kBersih(r.tingkat || 'Sekolah'), medali: r.medali || '', medal: MEDALI_EMOJI[r.medali] || '\u{1F3C5}',
+    skala: kBersih(r.tingkat || 'Sekolah'), medali: r.medali || '', medal: '<i class="fas fa-medal"></i>',
     foto: kFoto(r.foto_url) || KONTEN_FOTO_KOSONG, ket: kBersih(r.isi || r.judul)
   }));
   DATA.agenda = per('agenda').map(r => ({ judul: kBersih(r.judul), tgl: String(r.tanggal || '').slice(0, 10), waktu: kBersih(r.kategori || ''), isi: kBersih(r.isi || '') }))
@@ -3966,7 +3967,7 @@ function petakanKonten(rows) {
     const nama = kBersih(r.judul), f = galAlbum.filter(g => String(g.kategori || '').trim().toLowerCase() === nama.toLowerCase());
     const sendiri = [r.foto_url, r.foto_url2, r.foto_url3, r.foto_url4].map(kFoto).filter(Boolean);   // maksimal 4 foto dari form ekskul
     const lain = f.map(g => ({ u: kFoto(g.foto_url), k: kBersih(g.judul) })).filter(x => x.u && sendiri.indexOf(x.u) < 0);   // foto lama dari Galeri tetap ikut
-    return { id: r.id, nama, icon: kBersih(r.kategori || '🏅'), deskripsi: kBersih(r.isi || ''), cover: kFoto(r.foto_url), urutan: urut(r),
+    return { id: r.id, nama, deskripsi: kBersih(r.isi || ''), cover: kFoto(r.foto_url), urutan: urut(r),
       foto: sendiri.concat(lain.map(x => x.u)), ket: sendiri.map(() => '').concat(lain.map(x => x.k)) };
   }).sort((x, y) => x.urutan - y.urutan);
   DATA.biaya = per('biaya').map(r => ({ nama: kBersih(r.judul), nominal: Number(String(r.kategori || '').replace(/\D/g, '')) || 0, ket: kBersih(r.isi || ''), urutan: urut(r) }))
@@ -4792,7 +4793,7 @@ inisialisasiTurnstile();
 
 <script>
 (function () {
-  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var esc = function (s) { return hapusEmoji(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var ft = function (u) { try { return typeof kFoto === 'function' ? (kFoto(u) || '') : (u || ''); } catch (e) { return ''; } };
   var X = { pengaturan: {}, halaman: {}, excellent: [], entrepreneur: [], sarpras: [], kegiatan: [] };
 
@@ -4851,8 +4852,8 @@ inisialisasiTurnstile();
       var ringkas = p.deskripsi.length > 110 ? p.deskripsi.slice(0, 110) + '…' : p.deskripsi;
       return '<div class="xp-card" role="button" tabindex="0" onclick="xpBuka(\'' + k + '\',' + i + ')" onkeydown="if(event.key===\'Enter\')xpBuka(\'' + k + '\',' + i + ')">' +
         (p.cover ? '<img loading="lazy" decoding="async" alt="" src="' + esc(p.cover) + '" style="width:100%;height:180px;object-fit:cover;display:block;">'
-                 : '<div style="height:180px;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">' + esc(p.icon) + '</div>') +
-        '<div style="padding:18px;"><div style="font-size:26px;margin-bottom:6px;">' + esc(p.icon) + '</div>' +
+                 : '<div class="tile-tipo" style="height:180px;"><span></span></div>') +
+        '<div style="padding:18px;">' +
         '<div style="font-weight:700;font-size:15px;color:var(--navy);margin-bottom:6px;">' + esc(p.nama) + '</div>' +
         (ringkas ? '<div style="font-size:13px;color:var(--gray-500);line-height:1.6;">' + esc(ringkas) + '</div>' : '') +
         (p.foto.length ? '<div style="font-size:12.5px;color:var(--gray-500);margin-top:8px;"><i class="fas fa-images"></i> ' + p.foto.length + ' foto kegiatan</div>' : '') +
@@ -4866,7 +4867,6 @@ inisialisasiTurnstile();
     el.innerHTML =
       '<div class="sp-card">' +
         '<div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:2px solid var(--gray-100);">' +
-          '<div style="font-size:44px;width:72px;height:72px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + esc(p.icon) + '</div>' +
           '<div><h2 style="font-family:\'Playfair Display\',serif;font-size:24px;color:var(--navy);margin:0 0 4px;display:block;">' + esc(p.nama) + '</h2>' +
           (p.foto.length ? '<div style="font-size:13px;color:var(--gray-500);"><i class="fas fa-images"></i> ' + p.foto.length + ' foto kegiatan</div>' : '') + '</div>' +
         '</div>' +
@@ -4943,16 +4943,16 @@ inisialisasiTurnstile();
       X[k] = per(k).map(function (r) {
         var nama = String(r.judul || '').trim();
         var f = galeri.filter(function (g) { return String(g.kategori || '').trim().toLowerCase() === nama.toLowerCase(); });
-        return { nama: nama, icon: r.kategori || '⭐', deskripsi: String(r.isi || ''), cover: ft(r.foto_url), urutan: urut(r),
+        return { nama: nama, deskripsi: String(r.isi || ''), cover: ft(r.foto_url), urutan: urut(r),
                  foto: f.map(function (g) { return ft(g.foto_url); }).filter(Boolean), ket: f.map(function (g) { return g.judul || ''; }) };
       }).sort(function (a, b) { return a.urutan - b.urutan; });
     });
     var banding = function (a, b) { return a.urutan - b.urutan || a.nama.localeCompare(b.nama, 'id'); };
     X.sarpras = per('sarpras').map(function (r) {
-      return { nama: String(r.judul || '').trim(), icon: r.kategori || '\u{1F4CC}', ket: String(r.isi || '').trim(), urutan: urut(r) };
+      return { nama: String(r.judul || '').trim(), ket: String(r.isi || '').trim(), urutan: urut(r) };
     }).sort(banding);
     X.kegiatan = per('kegiatan').map(function (r) {
-      return { nama: String(r.judul || '').trim(), icon: r.kategori || '\u{1F54C}', cover: ft(r.foto_url), urutan: urut(r) };
+      return { nama: String(r.judul || '').trim(), cover: ft(r.foto_url), urutan: urut(r) };
     }).sort(banding);
     X.pengaturan = {};
     per('pengaturan').forEach(function (r) { if (r.judul && r.isi != null && String(r.isi).trim() !== '') X.pengaturan[r.judul] = String(r.isi).trim(); });
@@ -5118,9 +5118,9 @@ inisialisasiTurnstile();
     if (X.sarpras.length) {
       var kartu = document.querySelector('#profil-sarpras .sp-card');
       var grid = kartu && kartu.querySelector(':scope > div');
-      if (grid) grid.innerHTML = X.sarpras.map(function (s) {
+      if (grid) grid.innerHTML = X.sarpras.map(function (s, i) {
         return '<div style="display:flex;gap:12px;padding:16px;border:1.5px solid var(--gray-100);border-radius:12px;align-items:flex-start;">' +
-          '<div style="font-size:28px;flex-shrink:0;">' + esc(s.icon) + '</div><div>' +
+          '<div class="sp-no">' + (i < 9 ? '0' : '') + (i + 1) + '</div><div>' +
           '<div style="font-weight:700;color:var(--navy);font-size:13.5px;margin-bottom:3px;">' + esc(s.nama) + '</div>' +
           (s.ket ? '<div style="font-size:12.5px;color:var(--gray-500);">' + esc(s.ket) + '</div>' : '') + '</div></div>';
       }).join('');
@@ -5130,7 +5130,7 @@ inisialisasiTurnstile();
       if (g) g.innerHTML = X.kegiatan.map(function (k) {
         return '<div class="kegiatan-item">' + (k.cover
           ? '<img loading="lazy" decoding="async" src="' + esc(k.cover) + '" alt="' + esc(k.nama) + '">'
-          : '<div style="height:160px;padding:0;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--gray-50);">' + esc(k.icon) + '</div>') +
+          : '<div class="tile-tipo"><span></span></div>') +
           '<div>' + esc(k.nama) + '</div></div>';
       }).join('');
     }
@@ -5149,7 +5149,7 @@ inisialisasiTurnstile();
       var f = e.cover || e.foto[0];
       var klik = 'openDetail(\'ekskul\',' + Number(e.id) + ')';
       if (f) return '<a href="javascript:void(0)" onclick="' + klik + '" class="ekskul-card ekskul-foto"><img src="' + esc(f) + '" alt="' + esc(e.nama) + '" loading="lazy" decoding="async"><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
-      return '<a href="javascript:void(0)" onclick="' + klik + '" class="ekskul-card"><span class="ekskul-icon">' + esc(e.icon) + '</span><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
+      return '<a href="javascript:void(0)" onclick="' + klik + '" class="ekskul-card"><span class="ekskul-icon"></span><div class="ekskul-name">' + esc(e.nama) + '</div></a>';
     }).join('');
   }
 

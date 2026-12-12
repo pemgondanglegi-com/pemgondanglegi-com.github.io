@@ -635,7 +635,6 @@ const KT_CFG = {
   ekskul: { label: 'Ekskul', judul: 'Nama Ekstrakurikuler', foto: 'opsional', tglLabel: null, urut: 'urutan',
     fotoN: 4, fotoJudul: 'Foto kegiatan (maksimal 4)', fotoSlot: [['Foto 1 (sampul, opsional)', 'Jadi sampul kartu ekskul dan foto pertama di halaman ekskul. Format JPG/PNG/WebP, ukuran otomatis dikecilkan.'], ['Foto 2 (opsional)', 'Foto kegiatan.'], ['Foto 3 (opsional)', 'Foto kegiatan.'], ['Foto 4 (opsional)', 'Foto kegiatan.']],
     catatan: 'Keempat foto tampil di halaman ekskul (foto 1 juga menjadi sampul kartu). Foto dari tab Galeri dengan Album yang sama persis dengan nama ekskul ini tetap ikut tampil.', fields: [
-    { k: 'kategori', l: 'Ikon (satu emoji, contoh: ⚽)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Deskripsi', t: 'textarea', max: 2000, rows: 5, wajib: true } ] },
   biaya: { label: 'Biaya PSB', judul: 'Nama Biaya (contoh: Uang Pendaftaran)', foto: 'tidak', tglLabel: null, urut: 'urutan',
@@ -1026,25 +1025,21 @@ async function lihatBukti(path) {
 KT_CFG.excellent = { label: 'Excellent Program', judul: 'Nama Program', foto: 'opsional', tglLabel: null, urut: 'urutan',
   catatan: 'Foto di atas menjadi foto sampul. Foto kegiatan ditambahkan di tab Galeri: isi kolom Album dengan nama program yang SAMA PERSIS dengan judul di sini.',
   fields: [
-    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 📖)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Deskripsi program', t: 'textarea', max: 5000, rows: 6, wajib: true } ] };
 KT_CFG.entrepreneur = { label: 'Entrepreneur', judul: 'Nama Kegiatan / Unit Usaha', foto: 'opsional', tglLabel: null, urut: 'urutan',
   catatan: 'Foto di atas menjadi foto sampul. Foto kegiatan ditambahkan di tab Galeri: isi kolom Album dengan nama kegiatan yang SAMA PERSIS dengan judul di sini.',
   fields: [
-    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 🛍️)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Deskripsi kegiatan', t: 'textarea', max: 5000, rows: 6, wajib: true } ] };
 KT_CFG.sarpras = { label: 'Sarana Prasarana', judul: 'Nama Sarana', foto: 'tidak', tglLabel: null, urut: 'urutan',
   catatan: 'Daftar kartu di halaman Profil > Sarana Prasarana. Pengantar halamannya diatur di tab Halaman Situs. Jika belum ada satu pun yang terbit, situs menampilkan 6 kartu bawaan.',
   fields: [
-    { k: 'kategori', l: 'Ikon (satu emoji, contoh: 📚)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 },
     { k: 'isi', l: 'Keterangan singkat', t: 'textarea', max: 300, rows: 3 } ] };
 KT_CFG.kegiatan = { label: 'Kegiatan Pesantren', judul: 'Nama Kegiatan', foto: 'opsional', tglLabel: null, urut: 'urutan',
-  catatan: 'Daftar kartu di halaman Profil > Kegiatan Pesantren. Pengantar halamannya diatur di tab Halaman Situs. Jika belum ada satu pun yang terbit, situs menampilkan 6 kegiatan bawaan. Kegiatan tanpa foto tampil dengan ikonnya.',
+  catatan: 'Daftar kartu di halaman Profil > Kegiatan Pesantren. Pengantar halamannya diatur di tab Halaman Situs. Jika belum ada satu pun yang terbit, situs menampilkan 6 kegiatan bawaan. Kegiatan tanpa foto tampil sebagai kartu polos dengan hiasan emas.',
   fields: [
-    { k: 'kategori', l: 'Ikon (satu emoji, dipakai bila tanpa foto, contoh: 🕌)', t: 'text', max: 8 },
     { k: 'urutan', l: 'Nomor urut tampil (1 = paling atas)', t: 'number', max: 4 } ] };
 
 (function () {
